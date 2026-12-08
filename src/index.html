@@ -429,9 +429,6 @@ tr.fail td:first-child{color:var(--buoy)}
   </p>
 </section>
 
-<script>
-/*__APP__*/
-</script>
 <style>
 #install{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;align-items:center;gap:12px;background:#041a27;border-top:1px solid var(--line);padding:10px max(16px,4vw) calc(10px + env(safe-area-inset-bottom));font-size:15px;color:var(--mute)}
 #install[hidden]{display:none}
@@ -446,5 +443,9 @@ tr.fail td:first-child{color:var(--buoy)}
   <button type="button" id="install-go" hidden>Install</button>
   <button type="button" class="ghost" id="install-x" aria-label="Close">✕</button>
 </div>
+<!-- The script must stay last: it looks up the elements above when it starts. -->
+<script>
+/*__APP__*/
+</script>
 </body>
 </html>
