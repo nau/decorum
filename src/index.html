@@ -55,6 +55,8 @@ button:focus-visible,input:focus-visible,.cy:focus-visible{outline:3px solid var
 #facts .txt{font:500 16px/1.35 Barlow,sans-serif;white-space:normal}
 .err{color:var(--buoy);margin:0;font-weight:600}
 #mini{display:none}
+.tagline{margin:2px 0 0;color:var(--mute);font-size:15px;line-height:1.35;max-width:60ch}
+.head-btns{display:flex;gap:8px;flex-shrink:0}
 @media(max-width:900px){#mini{display:block;position:sticky;top:0;z-index:5;background:#041a27;border-bottom:1px solid var(--line);padding:8px max(16px,4vw);font-size:15px;color:var(--mute)}#mini b{color:var(--ok);font:700 20px var(--cond)}}
 @media(max-width:600px){.result{grid-template-columns:minmax(0,1fr)}#facts{grid-template-columns:repeat(2,minmax(0,1fr))}#facts dd{font-size:26px}}
 </style>
@@ -62,8 +64,12 @@ button:focus-visible,input:focus-visible,.cy:focus-visible{outline:3px solid var
   <div class="wrap">
     <div class="head">
       <h1>Decorum</h1>
-      <button type="button" class="ghost" id="reset">Reset</button>
+      <div class="head-btns">
+        <button type="button" class="ghost" id="share">Share</button>
+        <button type="button" class="ghost" id="reset">Reset</button>
+      </div>
     </div>
+    <p class="tagline">How long you can stay at depth so that every cylinder keeps its reserve, even after a gas failure.</p>
     <div class="result" aria-live="polite">
       <div>
         <div class="bt"><b id="bt-big">—</b><span>min</span></div>
@@ -115,13 +121,14 @@ button:focus-visible,input:focus-visible,.cy:focus-visible{outline:3px solid var
 .fig{position:relative;height:260px;background:var(--panel);border-radius:14px;margin-top:8px}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%}
 .tick{font:500 13px var(--cond);fill:var(--mute)}
+.axis{font:600 13px Barlow,sans-serif;fill:var(--ink)}
 .lbl{font:600 14px var(--cond);paint-order:stroke;stroke:var(--panel);stroke-width:4px}
 #legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--mute);margin-top:8px}
 #legend i{display:inline-block;width:16px;height:3px;margin-right:6px;vertical-align:middle;border-radius:2px}
 </style>
     <div class="chart-box">
       <h2>Gas margin vs bottom time</h2>
-      <p class="hint">Worst pressure left above reserve in each scenario family, bar. Below zero the reserve is broken.</p>
+      <p class="hint">For each bottom time: the pressure above the reserve that the worst cylinder still has on surfacing, in each scenario. Where a line drops below zero (orange area), that scenario breaks the reserve. The dashed line is the max bottom time.</p>
       <div class="fig"><svg id="chart" role="img" aria-label="Gas margin versus bottom time chart"></svg></div>
       <div id="legend"></div>
     </div>
@@ -137,7 +144,9 @@ button:focus-visible,input:focus-visible,.cy:focus-visible{outline:3px solid var
 .step{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center}
 .step button,.seg button{min-height:44px;border:0;background:#123f57;border-radius:10px;font-size:22px;cursor:pointer}
 .step button:active,.seg button:active{background:#1b5674}
-.step output{text-align:center;font:600 22px var(--cond);white-space:nowrap}
+.step output{text-align:center;font:600 22px var(--cond);white-space:nowrap;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:ew-resize;border-radius:8px;padding:6px 0}
+.step output.scrub{background:#123f57}
+.step output small{font:500 13px Barlow,sans-serif;color:var(--mute)}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:4px}
 .seg button{font:600 18px var(--cond);color:var(--mute)}
 .seg button.on{background:var(--ink);color:var(--bg)}
@@ -147,7 +156,7 @@ button:focus-visible,input:focus-visible,.cy:focus-visible{outline:3px solid var
 </style>
   <section class="panel">
     <h2>Settings</h2>
-    <p class="hint">RMV is surface consumption. On a lost back-gas cylinder: “problem solving” at depth on the stressed RMV, then the ascent.</p>
+    <p class="hint">Drag ↔ on a value, or use − / +. RMV is surface consumption. After a lost bottom-gas cylinder: “problem solving” at depth on the stressed RMV, then the ascent.</p>
     <div id="params"></div>
   </section>
 </main>
@@ -191,7 +200,52 @@ tr.fail td:first-child{color:var(--buoy)}
     <div class="slate-h"><h3>Wet notes</h3><button type="button" id="copy">Copy</button></div>
     <pre id="notes"></pre>
   </div>
-  <p class="fine">Model: Bühlmann ZHL-16C + GF, nitrogen only (air/nitrox), ideal gas (above ~230 bar the real volume is lower), water 1030 kg/m³. Bottom time includes the descent; back-gas cylinders are breathed evenly. Gas switch at the first stop not deeper than the MOD. Lost deco gas is assumed from the start of the ascent, a lost back-gas cylinder at the end of the bottom phase. This is a gas-plan check, not a replacement for a certified planner and training.</p>
+
+</section>
+
+<style>
+.about{padding-top:10px;padding-bottom:48px;max-width:80ch;font-size:15px;line-height:1.55}
+.about h2{font-size:28px;margin:28px 0 6px}
+.about h3{font:700 19px var(--cond);margin:18px 0 4px;color:var(--ink)}
+.about p,.about li{color:#c9dde6}
+.about ol,.about ul{padding-left:1.3em;margin:6px 0}
+.about li{margin:4px 0}
+.about a{color:var(--ok)}
+.about .by{margin-top:28px;padding-top:14px;border-top:1px solid var(--line);color:var(--mute)}
+</style>
+<section class="wrap about">
+  <h2>What Decorum computes</h2>
+  <p>You set the depth and your cylinders. Decorum finds the <b>gas envelope</b>: the longest bottom time at which every cylinder you still have reaches the surface with at least the reserve. This must be true in the normal plan and in every failure scenario. For that bottom time, it shows the <b>turn pressure</b> of each bottom-gas cylinder, the <b>TTS at the turn</b>, and the scenario that limits the dive.</p>
+  <p>Use the result as your limits for the dive: leave the bottom at the max bottom time, or when any bottom-gas cylinder falls to its turn pressure, whichever comes first.</p>
+
+  <h3>Why</h3>
+  <p>A deco planner tells you the stops for one profile. A dive computer shows TTS. Neither tells you how long you can stay so that the gas you carry still covers a lost cylinder. In sidemount and with stages, each cylinder is a separate gas supply. A reserve in the total gas does not help when the lost cylinder held most of it. So Decorum checks the reserve in each cylinder, in each scenario.</p>
+
+  <h3>Algorithm</h3>
+  <ol>
+    <li><b>Roles.</b> A cylinder is bottom gas if its ppO₂ at the planned depth is not more than the bottom ppO₂ limit. All other active cylinders are deco gas.</li>
+    <li><b>Scenarios.</b> Normal plan. Lost deco gas: each deco cylinder in turn is unavailable for the whole ascent. Lost bottom gas: each bottom-gas cylinder in turn is lost at the end of the bottom phase (the worst moment). Its contents are gone, and the diver spends the “problem solving” minutes at depth on the stressed RMV. Optional double failure: one deco cylinder and one bottom-gas cylinder. With only one bottom-gas cylinder there is no redundancy, so there is no loss scenario for it (you get a warning).</li>
+    <li><b>Descent and bottom.</b> The bottom time includes the descent. The diver breathes all bottom-gas cylinders evenly (the same pressure drop in each), as in sidemount. Tissues load with the leanest bottom mix.</li>
+    <li><b>Decompression.</b> Bühlmann ZHL-16C for nitrogen (16 compartments, compartment 1b, standard a/b coefficients). The Schreiner equation integrates every descent, ascent and stop. Water vapour 0.0627 bar, surface pressure 1.01325 bar, salt water 1030 kg/m³.</li>
+    <li><b>Gradient factors.</b> The ascent to the first stop uses GF Low. From the first stop, the GF goes linearly from GF Low at the first stop to GF High at the surface (Baker). Stops are on a 3 m grid in whole minutes; the last stop is at 3 or 6 m. The diver leaves a stop when the next stop (or the surface) is within the GF ceiling.</li>
+    <li><b>Gas switches.</b> At each depth the diver breathes the richest available mix that is allowed there, followed by the optional switch stop. A mix is allowed from its switch depth: its MOD at the deco ppO₂ limit, rounded down to the 3 m grid with a 0.3 m tolerance, as in Subsurface. This puts oxygen at 6 m.</li>
+    <li><b>Gas use.</b> Surface RMV × mean ambient pressure of the segment × minutes. The gas comes from all available cylinders with that mix, with the same pressure drop in each. Litres = water volume × bar (ideal gas).</li>
+    <li><b>Search.</b> Decorum runs every scenario for each bottom time, minute by minute, from the descent time up to 180 min. The margin of a scenario is the lowest “pressure on surfacing − reserve” of all cylinders still available. The max bottom time is the last minute before the first minute at which a scenario has a negative margin. The solver does not assume that margins fall steadily.</li>
+    <li><b>Oxygen exposure.</b> CNS % from the NOAA single-exposure limits (interpolated), and OTU.</li>
+  </ol>
+
+  <h3>Checked against</h3>
+  <p>The ZHL-16C coefficients, the water vapour pressure and the GF99/SurfGF formulas are the same as in <a href="https://github.com/subsurface/subsurface">Subsurface</a> and <a href="https://github.com/jirkapok/GasPlanner">GasPlanner</a>. The <a href="https://github.com/nau/decorum/tree/main/test">tests</a> include reference plans from GasPlanner and the 16 min no-stop limit at 30 m on air (GF 100/100). One difference is on purpose: Subsurface and GasPlanner put GF Low at the raw ceiling, not at the first stop. With a low GF Low, their TTS can be 1–3 min longer.</p>
+
+  <h3>Not modelled</h3>
+  <ul>
+    <li>Helium (trimix), CCR, altitude, fresh water, repetitive dives.</li>
+    <li>Real-gas compressibility: above ~230 bar the real volume is lower than the planner assumes.</li>
+    <li>Gas sharing with an out-of-gas buddy.</li>
+  </ul>
+  <p>This is a gas-planning check. It does not replace training, a dive computer or a certified planner. Use it at your own risk.</p>
+
+  <p class="by">Made by Alexander Nemish · <a href="https://github.com/nau/decorum">source on GitHub</a> · Apache 2.0</p>
 </section>
 
 <script>

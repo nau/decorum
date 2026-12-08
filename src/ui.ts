@@ -23,6 +23,7 @@ import {
   type Settings,
   type Solution,
 } from './planner'
+import { decodePlan, encodePlan } from './share'
 
 // ───────────────────────────── State & persistence ─────────────────────────────
 
@@ -37,13 +38,13 @@ const STORAGE_KEY = 'decorum-v1'
 
 const DEFAULT_STATE: State = {
   cylinders: [
-    { typeId: 'x11', o2: 21, pressure: 200, active: true },
-    { typeId: 'x11', o2: 21, pressure: 200, active: true },
-    { typeId: 'x11', o2: 32, pressure: 200, active: true },
-    { typeId: 'al40', o2: 50, pressure: 207, active: false },
+    { typeId: 'al80', o2: 21, pressure: 207, active: true },
+    { typeId: 'al80', o2: 21, pressure: 207, active: true },
+    { typeId: 'al80', o2: 32, pressure: 207, active: true },
+    { typeId: 'al80', o2: 50, pressure: 207, active: false },
   ],
   settings: {
-    depth: 45, gfLow: 50, gfHigh: 80, lastStop: 6,
+    depth: 40, gfLow: 60, gfHigh: 80, lastStop: 6,
     rmvBottom: 18, rmvDeco: 18, rmvStress: 30, stressMinutes: 1, reserve: 40,
     descentRate: 20, ascentRate: 9, stopAscentRate: 3,
     ppO2Bottom: 1.4, ppO2Deco: 1.6, switchStop: 1, doubleFailure: false,
@@ -53,8 +54,17 @@ const DEFAULT_STATE: State = {
 
 const clone = <T>(x: T): T => JSON.parse(JSON.stringify(x)) as T
 
-/** Load saved state; unknown or missing fields fall back to defaults so older saves keep working. */
+/**
+ * Load state: a plan link in the URL hash wins, then the last state saved on this device, then defaults.
+ * Unknown or missing fields fall back to defaults so older saves and links keep working.
+ */
 function loadState(): State {
+  const saved = loadSaved()
+  const linked = decodePlan(location.hash, saved)
+  return linked ? { ...saved, ...linked } : saved
+}
+
+function loadSaved(): State {
   const base = clone(DEFAULT_STATE)
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
@@ -72,6 +82,8 @@ function loadState(): State {
 }
 
 function saveState(): void {
+  // Keep the plan in the address bar, so it can be bookmarked or shared.
+  history.replaceState(null, '', encodePlan(state))
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state))
   } catch {
@@ -100,7 +112,7 @@ function mixColours(o2: number): { band: string; stripe: string; text: string } 
   return { band: '#2bb673', stripe: '#f5d33f', text: '#04210f' }
 }
 
-/** Backgas cylinders that are still available after the bottom phase (for the turn-pressure readout). */
+/** Bottom-gas cylinders (for the turn-pressure readout). */
 const backIndices = (): number[] => solution.bottomCapable.flatMap((b, i) => (b ? [i] : []))
 
 // ───────────────────────────── Cylinder rack ─────────────────────────────
@@ -325,19 +337,17 @@ function buildSettings(): void {
     ).join('') +
     `<div class="param"><span class="pl">Last stop</span>
       <div class="seg" role="group"><button type="button" id="ls3" data-ls="3">3 m</button><button type="button" id="ls6" data-ls="6">6 m</button></div></div>
-    <div class="param"><span class="pl">Double failure<small>deco gas + back-gas cylinder</small></span>
+    <div class="param"><span class="pl">Double failure<small>deco gas + bottom-gas cylinder</small></span>
       <button type="button" class="tog" id="dbl" role="switch"></button></div>`
+
+  for (const p of PARAMS) attachScrub($(`v-${p.key}`), p)
 
   $('params').addEventListener('click', (e) => {
     const b = (e.target as HTMLElement).closest('button')
     if (!b) return
     if (b.dataset.k) {
       const p = PARAMS.find((x) => x.key === b.dataset.k)!
-      const dir = Number(b.dataset.d)
-      update(() => {
-        const v = state.settings[p.key] + dir * p.step
-        state.settings[p.key] = Number(clamp(v, p.min, p.max).toFixed(p.digits ?? 0))
-      })
+      update(() => stepParam(p, Number(b.dataset.d)))
     } else if (b.dataset.ls) {
       update(() => (state.settings.lastStop = b.dataset.ls === '3' ? 3 : 6))
     } else if (b.id === 'dbl') {
@@ -346,9 +356,62 @@ function buildSettings(): void {
   })
 }
 
+function stepParam(p: Param, steps: number): void {
+  const v = state.settings[p.key] + steps * p.step
+  state.settings[p.key] = Number(clamp(v, p.min, p.max).toFixed(p.digits ?? 0))
+}
+
+/** Pixels of horizontal drag per setting step. */
+const SCRUB_PX = 14
+
+/**
+ * Drag left/right on a setting value to change it, like the cylinders. `touch-action: pan-y` on the value
+ * keeps vertical page scrolling: a vertical swipe makes the browser cancel the pointer.
+ */
+function attachScrub(el: HTMLElement, p: Param): void {
+  let startX = 0
+  let applied = 0
+  let active = false
+  el.addEventListener('pointerdown', (e) => {
+    active = true
+    startX = e.clientX
+    applied = 0
+    el.setPointerCapture(e.pointerId)
+    el.classList.add('scrub')
+  })
+  el.addEventListener('pointermove', (e) => {
+    if (!active) return
+    const steps = Math.trunc((e.clientX - startX) / SCRUB_PX)
+    if (steps !== applied) {
+      const delta = steps - applied
+      update(() => stepParam(p, delta))
+      applied = steps
+    }
+  })
+  const end = (): void => {
+    active = false
+    el.classList.remove('scrub')
+  }
+  el.addEventListener('pointerup', end)
+  el.addEventListener('pointercancel', end)
+}
+
+/** Clamp values from a plan link or an old save into the ranges the controls allow. */
+function sanitize(st: State): void {
+  for (const p of PARAMS) {
+    const v = Number(st.settings[p.key])
+    st.settings[p.key] = Number(clamp(Number.isFinite(v) ? v : DEFAULT_STATE.settings[p.key], p.min, p.max).toFixed(p.digits ?? 0))
+  }
+  for (const c of st.cylinders) {
+    c.typeId = cylinderType(c.typeId).id
+    c.o2 = clamp(Math.round(c.o2), 21, 100)
+    c.pressure = clamp(Math.round(c.pressure), 30, 350)
+  }
+}
+
 function renderSettings(): void {
   for (const p of PARAMS) {
-    $(`v-${p.key}`).textContent = `${state.settings[p.key].toFixed(p.digits ?? 0)} ${p.unit}`
+    $(`v-${p.key}`).innerHTML = `${state.settings[p.key].toFixed(p.digits ?? 0)}<small> ${p.unit}</small>`
   }
   $('ls3').classList.toggle('on', state.settings.lastStop === 3)
   $('ls6').classList.toggle('on', state.settings.lastStop === 6)
@@ -404,7 +467,7 @@ function renderHeadline(atMax: ScenarioResult[]): void {
 const FAMILY: Record<ScenarioKind, { label: string; colour: string }> = {
   normal: { label: 'normal', colour: '#eaf6fb' },
   lostDeco: { label: 'lost deco gas', colour: '#f5d33f' },
-  lostBack: { label: 'lost back gas', colour: '#4fd1e8' },
+  lostBack: { label: 'lost bottom gas', colour: '#4fd1e8' },
   double: { label: 'double failure', colour: '#ff7a2e' },
 }
 
@@ -417,7 +480,7 @@ function drawChart(): void {
     svg.innerHTML = ''
     return
   }
-  const pad = { l: 44, r: W < 520 ? 12 : 128, t: 16, b: 34 }
+  const pad = { l: 58, r: W < 520 ? 12 : 128, t: 16, b: 46 }
   const kinds = (Object.keys(FAMILY) as ScenarioKind[]).filter((k) => env.some((p) => p.margins[k] !== undefined))
   const all = env.flatMap((p) => kinds.map((k) => p.margins[k]!).filter((v) => v !== undefined))
   const yMax = Math.max(20, ...all)
@@ -447,8 +510,9 @@ function drawChart(): void {
     <rect x="${pad.l}" y="${Y(0)}" width="${W - pad.l - pad.r}" height="${Y(yMin) - Y(0)}" fill="#ff7a2e" opacity=".12"/>
     ${yt.map((v) => `<line x1="${pad.l}" x2="${W - pad.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#8fb3c4" stroke-opacity="${v === 0 ? 0.9 : 0.18}"/>
       <text x="${pad.l - 6}" y="${Y(v) + 4}" text-anchor="end" class="tick">${v > 0 ? '+' : ''}${v}</text>`).join('')}
-    ${xt.map((t) => `<text x="${X(t)}" y="${H - 12}" text-anchor="middle" class="tick">${t}</text>`).join('')}
-    <text x="${W - pad.r}" y="${H - 12}" text-anchor="end" class="tick" dy="-14">BT, min</text>
+    ${xt.map((t) => `<text x="${X(t)}" y="${H - pad.b + 18}" text-anchor="middle" class="tick">${t}</text>`).join('')}
+    <text x="${(pad.l + W - pad.r) / 2}" y="${H - 6}" text-anchor="middle" class="axis">Bottom time, min</text>
+    <text transform="translate(15 ${(pad.t + H - pad.b) / 2}) rotate(-90)" text-anchor="middle" class="axis">Gas above reserve, bar</text>
     ${max !== null ? `<line x1="${X(max)}" x2="${X(max)}" y1="${pad.t}" y2="${H - pad.b}" stroke="#39d98a" stroke-dasharray="4 3"/>
       <text x="${X(max) + 6}" y="${pad.t + 12}" class="lbl" fill="#39d98a">max ${max}</text>` : ''}
     ${lines.join('')}`
@@ -526,7 +590,7 @@ function wetnotes(results: ScenarioResult[], bt: number): string {
   const lines = [
     `${s.depth} m · GF ${s.gfLow}/${s.gfHigh} · last stop ${s.lastStop} m · reserve ${s.reserve}`,
     gases,
-    `LEAVE BOTTOM: BT ${bt} | TTS ≥ ${fmtMin(normal.tts)} | any back gas ≤ ${backs.map((i) => r0(normal.turnPressures[i])).join('/')} bar`,
+    `LEAVE BOTTOM: BT ${bt} | TTS ≥ ${fmtMin(normal.tts)} | any bottom gas ≤ ${backs.map((i) => r0(normal.turnPressures[i])).join('/')} bar`,
     `Normal: ${stops} · RT ${fmtMin(normal.runtime)}`,
     ...results
       .filter((r) => r.kind !== 'normal')
@@ -565,8 +629,33 @@ function render(): void {
 
 // ───────────────────────────── Boot ─────────────────────────────
 
+sanitize(state)
+history.replaceState(null, '', encodePlan(state))
 buildRack()
 buildSettings()
+
+// Opening another plan link in the same tab only changes the hash: load that plan.
+window.addEventListener('hashchange', () => {
+  const linked = decodePlan(location.hash, state)
+  if (!linked) return
+  sanitize(Object.assign(state, linked))
+  update(() => {})
+})
+
+$('share').addEventListener('click', async () => {
+  const btn = $('share')
+  const url = location.href
+  try {
+    if (navigator.share) await navigator.share({ title: 'Decorum plan', url })
+    else {
+      await navigator.clipboard.writeText(url)
+      btn.textContent = 'Link copied'
+    }
+  } catch {
+    /* share sheet closed or clipboard refused – the link is still in the address bar */
+  }
+  setTimeout(() => (btn.textContent = 'Share'), 1600)
+})
 
 $<HTMLInputElement>('bt').addEventListener('input', (e) => {
   update(() => (state.planBT = Number((e.target as HTMLInputElement).value)))

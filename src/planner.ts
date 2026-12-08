@@ -15,7 +15,7 @@
  *  - GF Low is anchored at the first stop on the 3 m grid (Baker). Subsurface and GasPlanner anchor it at the
  *    raw GF Low ceiling, so their TTS can be 1–3 min longer at a low GF Low.
  *  - Lost deco gas: the cylinder is unavailable for the whole ascent (planning assumption).
- *  - Lost back gas cylinder: lost at the worst moment – at the end of the bottom phase – followed by a
+ *  - Lost bottom-gas cylinder: lost at the worst moment – at the end of the bottom phase – followed by a
  *    problem-solving period at depth on the stress RMV; its contents are gone.
  */
 
@@ -90,7 +90,7 @@ export interface Settings {
   ppO2Deco: number
   /** Extra minutes held at a gas-switch depth. */
   switchStop: number
-  /** Also require surviving lost deco gas AND a lost back-gas cylinder at the same time. */
+  /** Also require surviving lost deco gas AND a lost bottom-gas cylinder at the same time. */
   doubleFailure: boolean
 }
 
@@ -334,7 +334,7 @@ function scenarioSpecs(cyls: Cylinder[], bottom: boolean[], s: Settings): Scenar
 
   const specs: ScenarioSpec[] = [{ kind: 'normal', label: 'Normal plan', lostDeco: [], lostBack: null }]
   for (const d of decos) specs.push({ kind: 'lostDeco', label: `Lost ${name(d)}`, lostDeco: [d], lostBack: null })
-  // Losing the only back-gas cylinder is not survivable on open circuit – no scenario, a warning instead.
+  // Losing the only bottom-gas cylinder is not survivable on open circuit – no scenario, a warning instead.
   if (backs.length >= 2) {
     for (const b of backs) specs.push({ kind: 'lostBack', label: `Lost ${name(b)} at bottom`, lostDeco: [], lostBack: b })
     if (s.doubleFailure) {
@@ -357,10 +357,10 @@ function runScenario(cyls: Cylinder[], bottom: boolean[], s: Settings, bt: numbe
   const dive = new Dive(tanks)
   const bottomIdx = bottom.flatMap((b, i) => (b ? [i] : []))
   const bottomMix = leanestMix(tanks, bottomIdx)
-  /** Fallback mix of the ascent: after a back-gas loss only the remaining cylinders can supply it. */
+  /** Fallback mix of the ascent: after a bottom-gas loss only the remaining cylinders can supply it. */
   let ascentMix = bottomMix
 
-  // Descent + bottom: all back-gas cylinders, balanced. Tissues loaded with the leanest bottom mix (conservative).
+  // Descent + bottom: all bottom-gas cylinders, balanced. Tissues loaded with the leanest bottom mix (conservative).
   const descentMinutes = s.depth / s.descentRate
   dive.breathe(s.depth, descentMinutes, bottomMix, bottomIdx, s.rmvBottom)
   dive.breathe(s.depth, Math.max(0, bt - descentMinutes), bottomMix, bottomIdx, s.rmvBottom)
@@ -418,7 +418,7 @@ function analyse(cyls: Cylinder[], s: Settings): { errors: string[]; warnings: s
   if (!cyls.some((c) => c.active)) errors.push('No active cylinders: tap a cylinder to switch it on.')
   else if (backs === 0) errors.push(`No active mix is breathable at ${s.depth} m with ppO₂ ${s.ppO2Bottom}.`)
   if (s.gfLow > s.gfHigh) errors.push('GF Low is higher than GF High.')
-  if (backs === 1) warnings.push('Single back-gas cylinder: back-gas loss is not modelled (no redundancy).')
+  if (backs === 1) warnings.push('Single bottom-gas cylinder: its loss is not modelled (no redundancy).')
 
   cyls.forEach((c, i) => {
     if (!c.active || bottom[i]) return

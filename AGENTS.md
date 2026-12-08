@@ -13,4 +13,4 @@
 ## Ideas backlog
 - OOG scenario: buddy breathes one of your cylinders until their deco gas.
 - Trimix (He compartments), real-gas (Z-factor) volumes.
-- Export/import of plans, share via URL hash.
+- Export/import of plans as files.

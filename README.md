@@ -4,10 +4,10 @@ Gas-constrained decompression envelope planner for sidemount / stage diving.
 
 It answers the question regular deco planners don't: **what is the longest bottom time at depth D such that,
 in the normal plan and in every failure scenario, every cylinder I still have surfaces with at least the reserve?**
-Output: max bottom time, TTS at turn, turn pressure per back-gas cylinder, the limiting scenario, the deco schedule
+Output: max bottom time, TTS at turn, turn pressure per bottom-gas cylinder, the limiting scenario, the deco schedule
 and a wet-notes summary.
 
-Scenarios: normal · lost deco gas (each deco cylinder) · lost back-gas cylinder at the end of the bottom phase
+Scenarios: normal · lost deco gas (each deco cylinder) · lost bottom-gas cylinder at the end of the bottom phase
 (+ problem-solving time on a stressed RMV) · optional double failure.
 
 ## Usage
