@@ -105,9 +105,9 @@ Decorum runs the ascent again for each deco cylinder, with that cylinder unavail
 
 This is the worst moment, and Decorum plans for it. Each bottom-gas cylinder in turn is lost at the end of the bottom phase, and its contents are gone. The diver spends the problem-solving minutes at depth on the stressed RMV, and then ascends on the remaining cylinders. With only one bottom-gas cylinder there is no redundancy, so Decorum shows a warning and has no loss scenario for it.
 
-### Is this the same as rock bottom or minimum gas?
+### Does Decorum calculate rock bottom or minimum gas?
 
-No. Rock bottom, or minimum gas, is usually the gas that two divers need to ascend together after one of them runs out of gas. Decorum does not model gas sharing with an out-of-gas buddy. It checks your own failures: a lost deco gas or a lost bottom-gas cylinder. The reserve is a pressure that each remaining cylinder must still have at the surface, not a part of the total gas.
+No. Rock bottom, or minimum gas, is the gas that two divers need to ascend together on one supply after one of them runs out of gas. It comes from single-cylinder and manifolded-twinset diving, where one failure can take all the gas of a diver. Decorum is made for sidemount and stage divers. Each diver carries independent cylinders, so one failure takes one cylinder, and the diver ascends on the cylinders that are left. Decorum checks exactly that: each bottom-gas cylinder and each deco cylinder is lost in turn, and every remaining cylinder must still have the reserve at the surface. Decorum does not model gas sharing with an out-of-gas buddy. If your buddy dives a single cylinder or a twinset, or your team plans a gas donation, add that gas with a separate calculation.
 
 ### How is Decorum different from a deco planner or a dive computer?
 
