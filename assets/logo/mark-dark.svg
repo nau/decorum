@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Decorum mark "Profile D" (made with Claude Design): the stem is the descent, the stepped corner is the deco ascent, the green bar is the surface. -->
+  <g transform="translate(15 6)">
+    <path d="M116,104 V408 H210 L228,356 H260 L278,304 H322 L340,252 H396 A148,148 0 0 0 248,104 Z" fill="none" stroke="#eaf6fb" stroke-width="36" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M134,104 H248" fill="none" stroke="#39d98a" stroke-width="36" stroke-linecap="butt"/>
+  </g>
+</svg>
