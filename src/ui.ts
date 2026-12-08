@@ -38,13 +38,13 @@ const STORAGE_KEY = 'decorum-v1'
 
 const DEFAULT_STATE: State = {
   cylinders: [
-    { typeId: 'al80', o2: 21, pressure: 207, active: true },
-    { typeId: 'al80', o2: 21, pressure: 207, active: true },
-    { typeId: 'al80', o2: 32, pressure: 207, active: true },
-    { typeId: 'al80', o2: 50, pressure: 207, active: false },
+    { typeId: 'al80', o2: 21, pressure: 200, active: true },
+    { typeId: 'al80', o2: 21, pressure: 200, active: true },
+    { typeId: 'al80', o2: 32, pressure: 200, active: false },
+    { typeId: 'al80', o2: 50, pressure: 200, active: false },
   ],
   settings: {
-    depth: 40, gfLow: 60, gfHigh: 80, lastStop: 6,
+    depth: 40, gfLow: 40, gfHigh: 85, lastStop: 6,
     rmvBottom: 18, rmvDeco: 18, rmvStress: 30, stressMinutes: 1, reserve: 40,
     descentRate: 20, ascentRate: 9, stopAscentRate: 3,
     ppO2Bottom: 1.4, ppO2Deco: 1.6, switchStop: 1, doubleFailure: false,
