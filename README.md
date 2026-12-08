@@ -37,7 +37,7 @@ certified planner. Cross-check with Subsurface / MultiDeco / your computer's pla
 
 ## Use it on a phone
 
-Open https://nau.github.io/decorum/ and add it to the home screen:
+Open https://decorum.computer/ and add it to the home screen:
 
 - iPhone (Safari): Share → Add to Home Screen.
 - Android (Chrome): menu → Install app.

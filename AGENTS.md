@@ -1,7 +1,7 @@
 # Decorum — notes for coding agents
 
 - TypeScript, strict. No runtime dependencies: the app is one self-contained `dist/index.html`, plus the offline web-app files (`src/sw.js`, `src/public/*`: manifest, icons) that `build.mjs` copies to `dist/`.
-- Deploy: every push to `main` runs `.github/workflows/pages.yml` → https://nau.github.io/decorum/.
+- Deploy: every push to `main` runs `.github/workflows/pages.yml` → https://decorum.computer/.
 - Dev env: nix flake + nix-direnv (`direnv allow` once). Pinned nixpkgs matches ~/projects/lantr/vela.
 - `npm run check` must pass before committing (typecheck, vitest, build).
 - Keep the model (`buhlmann.ts`, `planner.ts`) free of DOM code; UI lives only in `ui.ts` / `index.html`.
