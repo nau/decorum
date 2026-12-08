@@ -547,8 +547,8 @@ const FAMILY: Record<ScenarioKind, { label: string; colour: string }> = {
   double: { label: 'double failure', colour: '#ff7a2e' },
 }
 
-/** Text of a readout while its graph has no cursor. */
-const READ_HINT = '<div><span>Move the pointer over the graph, or tap it, to read the values.</span></div>'
+/** Bottom time of the detailed plan. With no pointer on them, the graph cursors rest here. */
+let shownBT = 0
 
 /**
  * Follow the pointer over a graph. A mouse moves the cursor while it is over the graph. A finger puts the
@@ -579,10 +579,11 @@ function drawChartCursor(): void {
     read.innerHTML = ''
     return
   }
-  const point = chartCursor === null ? undefined : solution.envelope.find((p) => p.bt === clamp(chartCursor!, geo.x0, geo.x1))
+  // The readout always shows a point, so its height is the same with and without a pointer on the graph:
+  // a readout that grows on hover moves the graph away from the pointer.
+  const point = solution.envelope.find((p) => p.bt === clamp(chartCursor ?? shownBT, geo.x0, geo.x1))
   if (!point) {
-    g.innerHTML = ''
-    read.innerHTML = READ_HINT
+    g.innerHTML = read.innerHTML = ''
     return
   }
   const bt = point.bt
@@ -674,7 +675,8 @@ function drawChart(): void {
 /** Scenarios of the chosen bottom time, kept so that the profile can be drawn again after a resize. */
 let planResults: ScenarioResult[] = []
 
-const GF_COLOUR = { gf99: '#b79cff', surfGF: '#93b6c6' }
+/** One hue for both GF lines; SurfGF is the thin dashed one. */
+const GF_COLOUR = { gf99: '#b79cff', surfGF: '#b79cff' }
 
 /** Runtime under the cursor of the profile and GF graphs, or null. */
 let profileCursor: number | null = null
@@ -695,12 +697,8 @@ function drawProfileCursor(): void {
     read.innerHTML = ''
     return
   }
-  if (profileCursor === null) {
-    g.innerHTML = gg.innerHTML = ''
-    read.innerHTML = READ_HINT
-    return
-  }
-  const t = profileCursor
+  // With no pointer the cursor rests at the end of the bottom time (see drawChartCursor for the reason).
+  const t = profileCursor ?? shownBT
   const p = normal.samples.reduce((a, b) => (Math.abs(b.runtime - t) < Math.abs(a.runtime - t) ? b : a))
   const x = geo.X(p.runtime)
   const dot = (y: number, fill: string): string => `<circle cx="${x}" cy="${y}" r="4" fill="${fill}" stroke="#0b3247" stroke-width="1.5"/>`
@@ -708,9 +706,11 @@ function drawProfileCursor(): void {
   gg.innerHTML = `<line x1="${x}" x2="${x}" y1="${geo.gTop}" y2="${geo.gBottom}" stroke="#eaf6fb" stroke-opacity=".7"/>${dot(geo.GY(p.surfGF), GF_COLOUR.surfGF)}${dot(geo.GY(p.gf99), GF_COLOUR.gf99)}`
 
   const used = state.cylinders.flatMap((c, i) => (c.active ? [i] : []))
-  read.innerHTML = `<div><span>RT <b>${Math.round(p.runtime * 10) / 10}</b> min</span><span><b>${fmtDepth(p.depth)}</b> ${unit('depth')}</span>
+  // A stop on the 3 m grid has the name of the 10 ft grid (15 m is "50 ft", not 49 ft), as in the schedule.
+  const onStop = p.depth < state.settings.depth - 0.01 && Math.abs(p.depth / 3 - Math.round(p.depth / 3)) < 1e-6
+  read.innerHTML = `<div><span>RT <b>${Math.round(p.runtime * 10) / 10}</b> min</span><span><b>${onStop ? fmtStop(Math.round(p.depth)) : fmtDepth(p.depth)}</b> ${unit('depth')}</span>
       ${p.o2 ? `<span><b>${esc(mixName(p.o2))}</b></span>` : ''}
-      <span style="color:${GF_COLOUR.gf99}">GF99 <b>${r0(p.gf99)}</b>%</span><span>SurfGF <b>${r0(p.surfGF)}</b>%</span></div>
+      <span style="color:${GF_COLOUR.gf99}">GF99 <b>${r0(p.gf99)}</b>%</span><span style="color:${GF_COLOUR.surfGF}">SurfGF <b>${r0(p.surfGF)}</b>%</span></div>
     <div>${used.map((i) => `<span>#${i + 1} <b>${fmtP(p.pressures[i])}</b></span>`).join('')}<span>${unit('pressure')}</span></div>`
 }
 
@@ -797,7 +797,7 @@ function drawProfile(): void {
     <text x="${(pad.l + W - pad.r) / 2}" y="${GH - 6}" text-anchor="middle" class="axis">Runtime, min</text>
     <text transform="translate(15 ${(gpad.t + GH - gpad.b) / 2}) rotate(-90)" text-anchor="middle" class="axis">GF, %</text>
     ${limit(s.gfHigh, 'GF High')}${s.gfLow !== s.gfHigh ? limit(s.gfLow, 'GF Low') : ''}
-    <polyline points="${gfLine('surfGF')}" fill="none" stroke="${GF_COLOUR.surfGF}" stroke-width="1.5" stroke-linejoin="round"/>
+    <polyline points="${gfLine('surfGF')}" fill="none" stroke="${GF_COLOUR.surfGF}" stroke-width="1.5" stroke-dasharray="5 3" stroke-linejoin="round"/>
     <polyline points="${gfLine('gf99')}" fill="none" stroke="${GF_COLOUR.gf99}" stroke-width="2.5" stroke-linejoin="round"/>
     <g id="gf-cur"></g>`
   profileGeom = { X, Y: (m) => Y(m * df), GY, x1, left: pad.l, right: W - pad.r, top: pad.t, bottom: H - pad.b, gTop: gpad.t, gBottom: GH - gpad.b }
@@ -805,7 +805,7 @@ function drawProfile(): void {
 
   const gases = [...new Set(runs.map((r) => r.o2))]
   $('profile-legend').innerHTML =
-    `<span><i style="background:${GF_COLOUR.gf99}"></i>GF99</span><span><i style="background:${GF_COLOUR.surfGF}"></i>SurfGF</span>` +
+    `<span><i style="background:${GF_COLOUR.gf99}"></i>GF99</span><span><i style="background:repeating-linear-gradient(90deg,${GF_COLOUR.surfGF} 0 5px,transparent 5px 8px)"></i>SurfGF</span>` +
     gases.map((o2) => `<span><i style="background:${mixColours(o2).band};height:4px"></i>${esc(mixName(o2))}</span>`).join('') +
     [...new Map(others.map((r) => [r.kind, r])).values()].map((r) => `<span><i style="background:repeating-linear-gradient(90deg,${FAMILY[r.kind].colour} 0 5px,transparent 5px 8px)"></i>${FAMILY[r.kind].label}</span>`).join('')
 }
@@ -820,6 +820,8 @@ function renderPlan(results: ScenarioResult[], bt: number): void {
   $('bt-out').textContent = `${bt} min${solution.maxBT === bt ? ' (max)' : ''}`
   $('bt-follow').hidden = state.planBT === null
   planResults = results
+  shownBT = bt
+  drawChartCursor()
   drawProfile()
   $('sc-unit').textContent = unit('pressure')
 
