@@ -34,3 +34,7 @@ Gestures on a cylinder: swipe ↕ O₂ %, swipe ↔ cylinder type, tap on/off. K
 
 ZHL-16C + GF, open-circuit nitrox only (no helium), ideal gas, 1030 kg/m³ water. A gas-plan check, not a
 certified planner. Cross-check with Subsurface / MultiDeco / your computer's planner.
+
+## License
+
+Apache License 2.0, see [LICENSE](LICENSE).

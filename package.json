@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "description": "Gas-constrained decompression envelope planner (ZHL-16C + GF) for sidemount/stage cylinders",
+  "license": "Apache-2.0",
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
