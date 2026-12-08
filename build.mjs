@@ -19,6 +19,7 @@ const inlineIntoHtml = {
       const html = readFileSync('src/index.html', 'utf8').replace('/*__APP__*/', () => js)
       mkdirSync('dist', { recursive: true })
       writeFileSync('dist/index.html', html)
+      // dist/ is never cleaned: a file removed from src/public stays in dist locally (CI builds from scratch).
       cpSync('src/public', 'dist', { recursive: true })
       writeServiceWorker()
       console.log(`dist/index.html ${html.length} bytes`)
