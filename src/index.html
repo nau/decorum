@@ -3,8 +3,127 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Decorum – gas envelope deco planner</title>
-<meta name="description" content="Gas-constrained deco planner for sidemount and stage cylinders: the longest bottom time at which every cylinder keeps its reserve in every failure scenario. ZHL-16C + GF.">
+<title>Decorum – dive gas planner for sidemount and stage cylinders</title>
+<meta name="description" content="Free dive gas planner. Finds the longest bottom time and the turn pressure at which every cylinder keeps its reserve, even after a lost deco gas or a lost cylinder. Bühlmann ZHL-16C + GF.">
+<meta name="author" content="Alexander Nemish">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<link rel="canonical" href="https://decorum.computer/">
+<link rel="alternate" type="text/markdown" href="https://decorum.computer/llms.txt" title="Decorum: description for language models">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Decorum">
+<meta property="og:locale" content="en_US">
+<meta property="og:url" content="https://decorum.computer/">
+<meta property="og:title" content="Decorum – dive gas planner for sidemount and stage cylinders">
+<meta property="og:description" content="How long can you stay at depth so that every cylinder keeps its reserve, even after a lost deco gas or a lost cylinder? Max bottom time, turn pressures, TTS and deco schedule. Free, open source, works offline.">
+<meta property="og:image" content="https://decorum.computer/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Decorum dive gas planner: max bottom time and turn pressure for each cylinder">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Decorum – dive gas planner for sidemount and stage cylinders">
+<meta name="twitter:description" content="The longest bottom time at which every cylinder keeps its reserve, even after a gas failure. Turn pressures, TTS, deco schedule. Free and open source.">
+<meta name="twitter:image" content="https://decorum.computer/og.png">
+<meta name="twitter:image:alt" content="Decorum dive gas planner: max bottom time and turn pressure for each cylinder">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://decorum.computer/#website",
+      "url": "https://decorum.computer/",
+      "name": "Decorum",
+      "inLanguage": "en"
+    },
+    {
+      "@type": "WebApplication",
+      "@id": "https://decorum.computer/#app",
+      "name": "Decorum",
+      "alternateName": "Decorum dive gas planner",
+      "url": "https://decorum.computer/",
+      "image": "https://decorum.computer/og.png",
+      "description": "Free open-source dive gas planner for sidemount and stage cylinders. It finds the longest bottom time at which every cylinder keeps its reserve pressure in the normal plan and in every failure scenario: lost deco gas, lost bottom-gas cylinder, optional double failure. It shows the max bottom time, the turn pressure of each bottom-gas cylinder, the TTS at the turn, the limiting scenario, the deco schedule and a wet-notes text.",
+      "applicationCategory": "SportsApplication",
+      "applicationSubCategory": "Scuba diving gas and decompression planner",
+      "operatingSystem": "Any",
+      "browserRequirements": "Requires JavaScript. Works offline after the first visit.",
+      "inLanguage": "en",
+      "isAccessibleForFree": true,
+      "license": "https://www.apache.org/licenses/LICENSE-2.0",
+      "sameAs": "https://github.com/nau/decorum",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "author": {
+        "@type": "Person",
+        "@id": "https://decorum.computer/#author",
+        "name": "Alexander Nemish",
+        "url": "https://github.com/nau"
+      },
+      "featureList": [
+        "Max bottom time that keeps the reserve in every cylinder",
+        "Turn pressure for each bottom-gas cylinder",
+        "TTS at the turn and the limiting scenario",
+        "Failure scenarios: lost deco gas, lost bottom-gas cylinder, optional double failure",
+        "Bühlmann ZHL-16C decompression with gradient factors",
+        "Air and nitrox, sidemount and stage cylinders",
+        "Deco schedule, CNS and OTU, wet-notes text",
+        "Plan link in the URL, installable offline web app"
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://decorum.computer/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How do I calculate the turn pressure for sidemount or stage cylinders?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Set the depth, your cylinders, the reserve and your RMV. Decorum finds the longest bottom time at which every cylinder keeps the reserve in the normal plan and in every failure scenario. The turn pressure is the pressure that each bottom-gas cylinder has at the end of that bottom time. Leave the bottom at the max bottom time, or when any bottom-gas cylinder falls to its turn pressure, whichever comes first." }
+        },
+        {
+          "@type": "Question",
+          "name": "How long can I stay at depth if I can lose a deco gas?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Decorum runs the ascent again for each deco cylinder, with that cylinder unavailable for the whole ascent. The decompression then uses only the gases that are left. The max bottom time is short enough that every remaining cylinder still reaches the surface with at least the reserve." }
+        },
+        {
+          "@type": "Question",
+          "name": "What happens if I lose a bottom-gas cylinder at the end of the bottom time?",
+          "acceptedAnswer": { "@type": "Answer", "text": "This is the worst moment, and Decorum plans for it. Each bottom-gas cylinder in turn is lost at the end of the bottom phase, and its contents are gone. The diver spends the problem-solving minutes at depth on the stressed RMV, and then ascends on the remaining cylinders. With only one bottom-gas cylinder there is no redundancy, so Decorum shows a warning and has no loss scenario for it." }
+        },
+        {
+          "@type": "Question",
+          "name": "Is this the same as rock bottom or minimum gas?",
+          "acceptedAnswer": { "@type": "Answer", "text": "No. Rock bottom, or minimum gas, is usually the gas that two divers need to ascend together after one of them runs out of gas. Decorum does not model gas sharing with an out-of-gas buddy. It checks your own failures: a lost deco gas or a lost bottom-gas cylinder. The reserve is a pressure that each remaining cylinder must still have at the surface, not a part of the total gas." }
+        },
+        {
+          "@type": "Question",
+          "name": "How is Decorum different from a deco planner or a dive computer?",
+          "acceptedAnswer": { "@type": "Answer", "text": "A deco planner tells you the stops for one profile. A dive computer shows TTS. Neither tells you how long you can stay so that the gas you carry still covers a lost cylinder. Decorum searches for that bottom time and checks the reserve in each cylinder, in each scenario." }
+        },
+        {
+          "@type": "Question",
+          "name": "Which decompression model does Decorum use?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Bühlmann ZHL-16C with gradient factors, for nitrogen only. It plans open-circuit dives on air and nitrox, with oxygen as a deco gas. It does not model helium (trimix), CCR, altitude, fresh water or repetitive dives." }
+        },
+        {
+          "@type": "Question",
+          "name": "Why is the TTS different from Subsurface or GasPlanner?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Decorum puts GF Low at the first stop. Subsurface and GasPlanner put GF Low at the raw ceiling. With a low GF Low, their TTS can be 1–3 min longer. The ZHL-16C coefficients and the water vapour pressure are the same." }
+        },
+        {
+          "@type": "Question",
+          "name": "Is Decorum free, and does it work offline?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Yes. Decorum is free and open source under the Apache 2.0 license. It needs no account and has no analytics. It is one web page: after the first visit it works offline, and you can add it to the home screen of a phone." }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I use Decorum as my only dive planner?",
+          "acceptedAnswer": { "@type": "Answer", "text": "No. Decorum is a gas-planning check. It does not replace training, a dive computer or a certified planner. Compare the deco schedule with a second planner or with your dive computer." }
+        }
+      ]
+    }
+  ]
+}
+</script>
 <meta name="theme-color" content="#062435">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -57,13 +176,23 @@ button:focus-visible,input:focus-visible,.cy:focus-visible{outline:3px solid var
 #mini{display:none}
 .tagline{margin:2px 0 0;color:var(--mute);font-size:15px;line-height:1.35;max-width:60ch}
 .head-btns{display:flex;gap:8px;flex-shrink:0}
+.brand{display:flex;align-items:center;gap:10px}
+.brand svg{height:44px;width:40px;flex-shrink:0}
 @media(max-width:900px){#mini{display:block;position:sticky;top:0;z-index:5;background:#041a27;border-bottom:1px solid var(--line);padding:8px max(16px,4vw);font-size:15px;color:var(--mute)}#mini b{color:var(--ok);font:700 20px var(--cond)}}
 @media(max-width:600px){.result{grid-template-columns:minmax(0,1fr)}#facts{grid-template-columns:repeat(2,minmax(0,1fr))}#facts dd{font-size:26px}}
 </style>
 <header class="top">
   <div class="wrap">
     <div class="head">
-      <h1>Decorum</h1>
+      <div class="brand">
+        <svg viewBox="112 84 300 330" aria-hidden="true">
+          <path d="M250 142 H268 A114 114 0 0 1 268 370 H250" fill="none" stroke="#39d98a" stroke-width="60" stroke-linecap="round"/>
+          <rect x="166" y="92" width="36" height="34" rx="8" fill="#93b6c6"/>
+          <rect x="142" y="112" width="84" height="288" rx="42" fill="#eaf6fb"/>
+          <rect x="142" y="300" width="84" height="30" fill="#ff7a2e"/>
+        </svg>
+        <h1>Decorum</h1>
+      </div>
       <div class="head-btns">
         <button type="button" class="ghost" id="share">Share</button>
         <button type="button" class="ghost" id="reset">Reset</button>
@@ -211,7 +340,11 @@ tr.fail td:first-child{color:var(--buoy)}
 .about ol,.about ul{padding-left:1.3em;margin:6px 0}
 .about li{margin:4px 0}
 .about a{color:var(--ok)}
-.about .by{margin-top:28px;padding-top:14px;border-top:1px solid var(--line);color:var(--mute)}
+.about .by{margin-top:28px;padding-top:14px;border-top:1px solid var(--line);color:var(--mute);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.by-links{display:flex;gap:6px}
+.by-links a{display:grid;place-items:center;width:44px;height:44px;border-radius:10px;color:var(--ink)}
+.by-links a:hover{background:var(--panel)}
+.by-links svg{width:24px;height:24px}
 </style>
 <section class="wrap about">
   <h2>What Decorum computes</h2>
@@ -245,7 +378,37 @@ tr.fail td:first-child{color:var(--buoy)}
   </ul>
   <p>This is a gas-planning check. It does not replace training, a dive computer or a certified planner. Use it at your own risk.</p>
 
-  <p class="by">Made by Alexander Nemish · <a href="https://github.com/nau/decorum">source on GitHub</a> · Apache 2.0</p>
+  <h2 id="faq">Questions and answers</h2>
+  <h3>How do I calculate the turn pressure for sidemount or stage cylinders?</h3>
+  <p>Set the depth, your cylinders, the reserve and your RMV. Decorum finds the longest bottom time at which every cylinder keeps the reserve in the normal plan and in every failure scenario. The turn pressure is the pressure that each bottom-gas cylinder has at the end of that bottom time. Leave the bottom at the max bottom time, or when any bottom-gas cylinder falls to its turn pressure, whichever comes first.</p>
+  <h3>How long can I stay at depth if I can lose a deco gas?</h3>
+  <p>Decorum runs the ascent again for each deco cylinder, with that cylinder unavailable for the whole ascent. The decompression then uses only the gases that are left. The max bottom time is short enough that every remaining cylinder still reaches the surface with at least the reserve.</p>
+  <h3>What happens if I lose a bottom-gas cylinder at the end of the bottom time?</h3>
+  <p>This is the worst moment, and Decorum plans for it. Each bottom-gas cylinder in turn is lost at the end of the bottom phase, and its contents are gone. The diver spends the problem-solving minutes at depth on the stressed RMV, and then ascends on the remaining cylinders. With only one bottom-gas cylinder there is no redundancy, so Decorum shows a warning and has no loss scenario for it.</p>
+  <h3>Is this the same as rock bottom or minimum gas?</h3>
+  <p>No. Rock bottom, or minimum gas, is usually the gas that two divers need to ascend together after one of them runs out of gas. Decorum does not model gas sharing with an out-of-gas buddy. It checks your own failures: a lost deco gas or a lost bottom-gas cylinder. The reserve is a pressure that each remaining cylinder must still have at the surface, not a part of the total gas.</p>
+  <h3>How is Decorum different from a deco planner or a dive computer?</h3>
+  <p>A deco planner tells you the stops for one profile. A dive computer shows TTS. Neither tells you how long you can stay so that the gas you carry still covers a lost cylinder. Decorum searches for that bottom time and checks the reserve in each cylinder, in each scenario.</p>
+  <h3>Which decompression model does Decorum use?</h3>
+  <p>Bühlmann ZHL-16C with gradient factors, for nitrogen only. It plans open-circuit dives on air and nitrox, with oxygen as a deco gas. It does not model helium (trimix), CCR, altitude, fresh water or repetitive dives.</p>
+  <h3>Why is the TTS different from Subsurface or GasPlanner?</h3>
+  <p>Decorum puts GF Low at the first stop. Subsurface and GasPlanner put GF Low at the raw ceiling. With a low GF Low, their TTS can be 1–3 min longer. The ZHL-16C coefficients and the water vapour pressure are the same.</p>
+  <h3>Is Decorum free, and does it work offline?</h3>
+  <p>Yes. Decorum is free and open source under the Apache 2.0 license. It needs no account and has no analytics. It is one web page: after the first visit it works offline, and you can add it to the home screen of a phone.</p>
+  <h3>Can I use Decorum as my only dive planner?</h3>
+  <p>No. Decorum is a gas-planning check. It does not replace training, a dive computer or a certified planner. Compare the deco schedule with a second planner or with your dive computer.</p>
+
+  <p class="by">
+    <span>Made by <a href="https://github.com/nau" rel="author">Alexander Nemish</a> · Apache 2.0</span>
+    <span class="by-links">
+      <a href="https://github.com/nau/decorum" aria-label="Decorum source code on GitHub" title="Source on GitHub">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg>
+      </a>
+      <a href="mailto:contact@decorum.computer" aria-label="Email contact@decorum.computer" title="contact@decorum.computer">
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+      </a>
+    </span>
+  </p>
 </section>
 
 <script>

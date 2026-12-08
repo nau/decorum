@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b3247"/><stop offset="1" stop-color="#062435"/></linearGradient></defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <g transform="translate(60 70) scale(0.42)"><g transform="translate(-20 0)">
+    <path d="M250 142 H268 A114 114 0 0 1 268 370 H250" fill="none" stroke="#39d98a" stroke-width="60" stroke-linecap="round"/>
+    <rect x="166" y="92" width="36" height="34" rx="8" fill="#93b6c6"/>
+    <rect x="142" y="112" width="84" height="288" rx="42" fill="#eaf6fb"/>
+    <rect x="142" y="300" width="84" height="30" fill="#ff7a2e"/>
+  </g></g>
+  <text x="250" y="205" font-family="Avenir Next Condensed, Arial Narrow, Helvetica Neue, Arial, sans-serif" font-weight="700" font-size="124" fill="#eaf6fb">Decorum</text>
+  <text font-family="Avenir Next, Helvetica Neue, Arial, sans-serif" font-size="40" fill="#c9dde6">
+    <tspan x="92" y="330">How long can you stay at depth so that every</tspan>
+    <tspan x="92" y="384">cylinder keeps its reserve, even after a gas failure?</tspan>
+  </text>
+  <text x="92" y="470" font-family="Avenir Next, Helvetica Neue, Arial, sans-serif" font-size="30" fill="#93b6c6">Max bottom time · turn pressure · TTS · ZHL-16C + GF · works offline</text>
+  <rect x="92" y="528" width="1016" height="2" fill="#1d4a61"/>
+  <text x="92" y="578" font-family="Avenir Next Condensed, Arial Narrow, Helvetica Neue, Arial, sans-serif" font-weight="600" font-size="36" fill="#39d98a">decorum.computer</text>
+  <text x="1108" y="578" text-anchor="end" font-family="Avenir Next, Helvetica Neue, Arial, sans-serif" font-size="26" fill="#93b6c6">free · open source</text>
+</svg>

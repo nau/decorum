@@ -4,6 +4,7 @@ const CACHE = 'decorum-__VERSION__'
 const PRECACHE = __PRECACHE__
 const FONT_CACHE = 'decorum-fonts'
 
+// addAll is all-or-nothing: one 404 in PRECACHE fails the whole install, and the app is then not offline.
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => c.addAll(PRECACHE)).then(() => self.skipWaiting()))
 })

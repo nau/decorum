@@ -1,5 +1,5 @@
 {
-  "name": "Decorum – gas envelope deco planner",
+  "name": "Decorum – dive gas planner",
   "short_name": "Decorum",
   "description": "Longest bottom time at which every cylinder keeps its reserve in every failure scenario. ZHL-16C + GF.",
   "start_url": "./",

@@ -1,0 +1,28 @@
+# Decorum – https://decorum.computer/
+# All crawlers are welcome: search engines, AI search, AI assistants and AI training.
+# A description for language models is at https://decorum.computer/llms.txt
+
+# Search engines
+User-agent: Googlebot
+User-agent: Bingbot
+User-agent: DuckDuckBot
+User-agent: Applebot
+# AI search and AI assistants (index, and fetch a page when a user asks)
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+# AI model training and AI features
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: CCBot
+Allow: /
+
+User-agent: *
+Allow: /
+
+Sitemap: https://decorum.computer/sitemap.xml

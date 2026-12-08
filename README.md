@@ -1,6 +1,8 @@
 # Decorum
 
-Gas-constrained decompression envelope planner for sidemount / stage diving.
+**https://decorum.computer/** – a free dive gas planner for sidemount and stage cylinders (scuba, technical diving):
+max bottom time, turn pressure and deco schedule with lost-gas failure scenarios. Bühlmann ZHL-16C + gradient factors,
+air and nitrox. One static page, works offline as an installable web app (PWA).
 
 It answers the question regular deco planners don't: **what is the longest bottom time at depth D such that,
 in the normal plan and in every failure scenario, every cylinder I still have surfaces with at least the reserve?**
@@ -28,6 +30,7 @@ Gestures on a cylinder: swipe ↕ O₂ %, swipe ↔ cylinder type, tap on/off. K
 | `src/planner.ts` | Cylinders, scenarios, ascent with GF slope and gas switches, envelope solver |
 | `src/ui.ts` | Rendering, gestures, settings, persistence (localStorage) |
 | `src/index.html` | Template; the bundle is inlined at `/*__APP__*/` |
+| `src/public/` | Static files copied to `dist/`: manifest, icons, `robots.txt`, `sitemap.xml`, `llms.txt`, `llms-full.txt` |
 | `test/planner.test.ts` | Sanity checks (NDL, reference Rosalie Moller numbers) |
 
 ## Model limits

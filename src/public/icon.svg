@@ -1,13 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <!-- Full-bleed background so the icon also works as a maskable icon; artwork stays in the 80% safe zone. -->
-  <rect width="512" height="512" fill="#062435"/>
-  <!-- Valve and neck -->
-  <rect x="226" y="92" width="60" height="26" rx="6" fill="#93b6c6"/>
-  <rect x="242" y="114" width="28" height="26" fill="#93b6c6"/>
-  <!-- Cylinder body -->
-  <rect x="181" y="136" width="150" height="290" rx="72" fill="#ff7a2e"/>
-  <!-- Nitrox band -->
-  <rect x="181" y="196" width="150" height="40" fill="#2bb673"/>
-  <!-- Turn-pressure mark -->
-  <rect x="160" y="318" width="192" height="12" rx="6" fill="#eaf6fb"/>
+  <!-- Decorum mark: a letter D made of a cylinder (stem, with the reserve band) and the gas envelope (bowl). -->
+  <rect width="512" height="512" rx="112" fill="#062435"/>
+  <g transform="translate(-20 0)">
+    <path d="M250 142 H268 A114 114 0 0 1 268 370 H250" fill="none" stroke="#39d98a" stroke-width="60" stroke-linecap="round"/>
+    <rect x="166" y="92" width="36" height="34" rx="8" fill="#93b6c6"/>
+    <rect x="142" y="112" width="84" height="288" rx="42" fill="#eaf6fb"/>
+    <rect x="142" y="300" width="84" height="30" fill="#ff7a2e"/>
+  </g>
 </svg>

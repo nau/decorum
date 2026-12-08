@@ -85,3 +85,15 @@ describe('lost back gas with two different back-gas mixes', () => {
     for (const st of lostAir.stops) expect(st.o2).toBeGreaterThanOrEqual(28)
   })
 })
+
+describe('air deco, last stop 6 m', () => {
+  it('40 m / 19 min air, GF 40/85 → runtime ~40 min', () => {
+    // Source: Python port of GasPlanner's algorithm (ff48b60), ascent 9 m/min, last stop 6 m:
+    // 12 m 65 s, 9 m 123 s, 6 m 783 s, runtime 39.6 min (40.7 with whole-minute stops).
+    // We ascend between stops at 3 m/min, so the 12 m and 9 m stops become travel time; the runtime must agree.
+    const s: Settings = { ...deco, depth: 40, gfLow: 40, gfHigh: 85, lastStop: 6, ascentRate: 9, stopAscentRate: 3 }
+    const normal = planAt([big(21), big(21), cyl('s15', 21, 0, false), cyl('s15', 21, 0, false)], s, 19)[0]
+    expect(normal.runtime).toBeGreaterThanOrEqual(38.6)
+    expect(normal.runtime).toBeLessThanOrEqual(41.7)
+  })
+})

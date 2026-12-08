@@ -166,7 +166,7 @@ function cylinderSvg(c: Cylinder, i: number, normal: ScenarioResult | undefined)
 
 function rackCaption(c: Cylinder, i: number): string {
   const t = cylinderType(c.typeId)
-  if (!c.active) return `<b>off</b><span>${esc(t.label)} · ${t.workingPressure} bar</span>`
+  if (!c.active) return `<b>off</b><span>${esc(t.label)} · ${c.pressure} bar</span>`
   const role = solution.bottomCapable[i] ? 'bottom' : 'deco'
   const fO2 = c.o2 / 100
   const litres = r0(t.volume * c.pressure)
@@ -223,7 +223,8 @@ function changeType(i: number, delta: number): void {
   const next = CYLINDER_TYPES[clamp(idx + delta, 0, CYLINDER_TYPES.length - 1)]
   if (next.id === c.typeId) return
   c.typeId = next.id
-  c.pressure = next.workingPressure // a new cylinder arrives at its working pressure
+  // Keep the fill the diver set (200 bar by default); only cap it at the new cylinder's working pressure.
+  c.pressure = Math.min(c.pressure, next.workingPressure)
 }
 
 function attachGestures(el: HTMLElement, i: number): void {
@@ -553,7 +554,8 @@ function renderPlan(results: ScenarioResult[], bt: number): void {
       <span>SurfGF <b>${r0(normal.surfaceGF)}%</b></span>
     </div>
     <div class="scroll"><table><thead><tr><th>Depth</th><th class="n">Min</th><th class="n">RT</th><th>Gas</th></tr></thead>
-    <tbody>${stopRows || '<tr><td colspan="4">No deco stops</td></tr>'}</tbody></table></div>`
+    <tbody>${stopRows || '<tr><td colspan="4">No deco stops</td></tr>'}</tbody></table></div>
+    ${normal.stops.length ? `<p class="hint" style="margin-top:8px">The ascent between stops runs at ${state.settings.stopAscentRate} m/min and is not listed as a stop: 3 m take ${(3 / state.settings.stopAscentRate).toFixed(1).replace(/\.0$/, '')} min. That time is in RT and TTS, and it can replace short stops that other planners show.</p>` : ''}`
 
   const used = state.cylinders.flatMap((c, i) => (c.active ? [i] : []))
   const head = used.map((i) => `<th class="n">#${i + 1}</th>`).join('')

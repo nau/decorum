@@ -1,6 +1,6 @@
 // Bundles src/ui.ts into one self-contained page: dist/index.html.
-// For the offline web app it also copies src/public/* (manifest, icons) and writes dist/sw.js
-// with a cache version hashed from all dist files.
+// For the offline web app it also copies src/public/* (manifest, icons, crawler files) and writes dist/sw.js
+// with a cache version hashed from the app files in dist (crawler files are left out, see NOT_APP_FILES).
 // `node build.mjs --watch` rebuilds on every change and serves dist/ on http://localhost:8000.
 import { context } from 'esbuild'
 import { createHash } from 'node:crypto'
@@ -26,9 +26,16 @@ const inlineIntoHtml = {
   },
 }
 
-/** Writes dist/sw.js: precache list = every dist file, cache version = hash of their contents. */
+/**
+ * Files for crawlers and link previews, not for the app. They stay out of the precache list and the cache version:
+ * the app does not need them offline, a missing one (og.png) must not fail the worker install, and a text edit
+ * in llms.txt must not make every installed app reload.
+ */
+const NOT_APP_FILES = new Set(['sw.js', 'robots.txt', 'sitemap.xml', 'llms.txt', 'llms-full.txt', 'og.png'])
+
+/** Writes dist/sw.js: precache list = every app file in dist, cache version = hash of their contents. */
 function writeServiceWorker() {
-  const files = readdirSync('dist').filter((f) => f !== 'sw.js').sort()
+  const files = readdirSync('dist').filter((f) => !NOT_APP_FILES.has(f)).sort()
   const hash = createHash('sha256')
   for (const f of files) hash.update(f).update(readFileSync(`dist/${f}`))
   const precache = ['./', ...files.filter((f) => f !== 'index.html').map((f) => `./${f}`)]
