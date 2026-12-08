@@ -547,6 +547,69 @@ const FAMILY: Record<ScenarioKind, { label: string; colour: string }> = {
   double: { label: 'double failure', colour: '#ff7a2e' },
 }
 
+/** Text of a readout while its graph has no cursor. */
+const READ_HINT = '<div><span>Move the pointer over the graph, or tap it, to read the values.</span></div>'
+
+/**
+ * Follow the pointer over a graph. A mouse moves the cursor while it is over the graph. A finger puts the
+ * cursor with a tap or a horizontal drag, and the cursor stays (`touch-action: pan-y` keeps the page scroll).
+ * `set` gets the x position in the SVG, or null when the mouse leaves.
+ */
+function attachCursor(svg: Element, set: (px: number | null) => void): void {
+  const at = (e: Event): void => set((e as PointerEvent).clientX - svg.getBoundingClientRect().left)
+  svg.addEventListener('pointerdown', at)
+  svg.addEventListener('pointermove', at)
+  svg.addEventListener('pointerleave', (e) => {
+    if ((e as PointerEvent).pointerType === 'mouse') set(null)
+  })
+}
+
+/** Bottom time under the cursor of the margin chart, or null. */
+let chartCursor: number | null = null
+/** Scales of the margin chart as drawn, for the cursor. */
+let chartGeom: { X: (bt: number) => number; Y: (v: number) => number; x0: number; x1: number; top: number; bottom: number; kinds: ScenarioKind[] } | null = null
+/** Scenario results per bottom time for the cursor readout; emptied when the plan changes. */
+const cursorPlans = new Map<number, ScenarioResult[]>()
+
+function drawChartCursor(): void {
+  const g = document.getElementById('chart-cur')
+  const read = $('chart-read')
+  const geo = chartGeom
+  if (!g || !geo) {
+    read.innerHTML = ''
+    return
+  }
+  const point = chartCursor === null ? undefined : solution.envelope.find((p) => p.bt === clamp(chartCursor!, geo.x0, geo.x1))
+  if (!point) {
+    g.innerHTML = ''
+    read.innerHTML = READ_HINT
+    return
+  }
+  const bt = point.bt
+  let results = cursorPlans.get(bt)
+  if (!results) cursorPlans.set(bt, (results = planAt(state.cylinders, state.settings, bt)))
+  const pf = factor(state.units, 'pressure')
+  g.innerHTML = `<line x1="${geo.X(bt)}" x2="${geo.X(bt)}" y1="${geo.top}" y2="${geo.bottom}" stroke="#eaf6fb" stroke-opacity=".7"/>` +
+    geo.kinds
+      .filter((k) => point.margins[k] !== undefined)
+      .map((k) => `<circle cx="${geo.X(bt)}" cy="${geo.Y(point.margins[k]! * pf)}" r="4" fill="${FAMILY[k].colour}" stroke="#0b3247" stroke-width="1.5"/>`)
+      .join('')
+
+  const margins = geo.kinds
+    .filter((k) => point.margins[k] !== undefined)
+    .map((k) => `<span style="color:${FAMILY[k].colour}">${FAMILY[k].label} <b>${fmtSigned(point.margins[k]!)}</b></span>`)
+    .join('')
+  let tanks = ''
+  if (results.length) {
+    // The scenario with the lowest margin: its pressures on surfacing are the ones that limit this bottom time.
+    const worst = results.reduce((a, b) => (b.margin < a.margin ? b : a))
+    const used = state.cylinders.flatMap((c, i) => (c.active ? [i] : []))
+    tanks = `<div>${used.map((i) => `<span>#${i + 1} <b>${fmtP(worst.turnPressures[i])}</b> → <b>${worst.lost.includes(i) ? '✕' : fmtP(worst.endPressures[i])}</b></span>`).join('')}
+      <span>${unit('pressure')}, turn → surface · ${esc(worst.label)}</span></div>`
+  }
+  read.innerHTML = `<div><span>BT <b>${bt}</b> min</span>${margins}<span>${unit('pressure')} above reserve</span></div>${tanks}`
+}
+
 function drawChart(): void {
   const svg = $('chart') as unknown as SVGSVGElement
   const W = svg.clientWidth
@@ -554,6 +617,8 @@ function drawChart(): void {
   const env = solution.envelope
   if (!env.length || W < 50) {
     svg.innerHTML = ''
+    chartGeom = null
+    drawChartCursor()
     return
   }
   const pad = { l: 58, r: W < 520 ? 12 : 128, t: 16, b: 46 }
@@ -595,7 +660,9 @@ function drawChart(): void {
     <text transform="translate(15 ${(pad.t + H - pad.b) / 2}) rotate(-90)" text-anchor="middle" class="axis">Gas above reserve, ${unit('pressure')}</text>
     ${max !== null ? `<line x1="${X(max)}" x2="${X(max)}" y1="${pad.t}" y2="${H - pad.b}" stroke="#39d98a" stroke-dasharray="4 3"/>
       <text x="${X(max) + 6}" y="${pad.t + 12}" class="lbl" fill="#39d98a">max ${max}</text>` : ''}
-    ${lines.join('')}`
+    ${lines.join('')}<g id="chart-cur"></g>`
+  chartGeom = { X, Y, x0, x1, top: pad.t, bottom: H - pad.b, kinds }
+  drawChartCursor()
 
   $('legend').innerHTML = kinds
     .map((k) => `<span><i style="background:${FAMILY[k].colour}"></i>${FAMILY[k].label}</span>`)
@@ -607,18 +674,63 @@ function drawChart(): void {
 /** Scenarios of the chosen bottom time, kept so that the profile can be drawn again after a resize. */
 let planResults: ScenarioResult[] = []
 
+const GF_COLOUR = { gf99: '#b79cff', surfGF: '#93b6c6' }
+
+/** Runtime under the cursor of the profile and GF graphs, or null. */
+let profileCursor: number | null = null
+/** Scales of the profile and GF graphs as drawn, for the cursor. `Y` takes metres. */
+let profileGeom: {
+  X: (t: number) => number; Y: (m: number) => number; GY: (v: number) => number
+  x1: number; left: number; right: number; top: number; bottom: number; gTop: number; gBottom: number
+} | null = null
+
+/** Cursor line on the profile and GF graphs, and the values of the nearest sample of the normal plan. */
+function drawProfileCursor(): void {
+  const g = document.getElementById('profile-cur')
+  const gg = document.getElementById('gf-cur')
+  const read = $('profile-read')
+  const geo = profileGeom
+  const normal = planResults.find((r) => r.kind === 'normal')
+  if (!g || !gg || !geo || !normal) {
+    read.innerHTML = ''
+    return
+  }
+  if (profileCursor === null) {
+    g.innerHTML = gg.innerHTML = ''
+    read.innerHTML = READ_HINT
+    return
+  }
+  const t = profileCursor
+  const p = normal.samples.reduce((a, b) => (Math.abs(b.runtime - t) < Math.abs(a.runtime - t) ? b : a))
+  const x = geo.X(p.runtime)
+  const dot = (y: number, fill: string): string => `<circle cx="${x}" cy="${y}" r="4" fill="${fill}" stroke="#0b3247" stroke-width="1.5"/>`
+  g.innerHTML = `<line x1="${x}" x2="${x}" y1="${geo.top}" y2="${geo.bottom}" stroke="#eaf6fb" stroke-opacity=".7"/>${dot(geo.Y(p.depth), '#eaf6fb')}`
+  gg.innerHTML = `<line x1="${x}" x2="${x}" y1="${geo.gTop}" y2="${geo.gBottom}" stroke="#eaf6fb" stroke-opacity=".7"/>${dot(geo.GY(p.surfGF), GF_COLOUR.surfGF)}${dot(geo.GY(p.gf99), GF_COLOUR.gf99)}`
+
+  const used = state.cylinders.flatMap((c, i) => (c.active ? [i] : []))
+  read.innerHTML = `<div><span>RT <b>${Math.round(p.runtime * 10) / 10}</b> min</span><span><b>${fmtDepth(p.depth)}</b> ${unit('depth')}</span>
+      ${p.o2 ? `<span><b>${esc(mixName(p.o2))}</b></span>` : ''}
+      <span style="color:${GF_COLOUR.gf99}">GF99 <b>${r0(p.gf99)}</b>%</span><span>SurfGF <b>${r0(p.surfGF)}</b>%</span></div>
+    <div>${used.map((i) => `<span>#${i + 1} <b>${fmtP(p.pressures[i])}</b></span>`).join('')}<span>${unit('pressure')}</span></div>`
+}
+
 /** Dive profile of the chosen bottom time: depth over runtime, the normal plan coloured by the gas breathed. */
 function drawProfile(): void {
   const svg = $('profile') as unknown as SVGSVGElement
   const W = svg.clientWidth
   const H = svg.clientHeight
   const normal = planResults.find((r) => r.kind === 'normal')
+  const gfSvg = $('gf') as unknown as SVGSVGElement
   if (!normal || W < 50) {
     svg.innerHTML = ''
+    gfSvg.innerHTML = ''
     $('profile-legend').innerHTML = ''
+    profileGeom = null
+    drawProfileCursor()
     return
   }
-  const pad = { l: 58, r: 14, t: 16, b: 46 }
+  // The GF panel below has the same left and right padding and the same time scale, so the two graphs line up.
+  const pad = { l: 58, r: 14, t: 16, b: 28 }
   const others = planResults.filter((r) => r.kind !== 'normal')
   const tMax = Math.max(...planResults.map((r) => r.runtime))
   const df = factor(state.units, 'depth')
@@ -660,15 +772,40 @@ function drawProfile(): void {
     ${yt.map((d) => `<line x1="${pad.l}" x2="${W - pad.r}" y1="${Y(d)}" y2="${Y(d)}" stroke="#8fb3c4" stroke-opacity="${d === 0 ? 0.9 : 0.18}"/>
       <text x="${pad.l - 6}" y="${Y(d) + 4}" text-anchor="end" class="tick">${d}</text>`).join('')}
     ${xt.map((t) => `<text x="${X(t)}" y="${H - pad.b + 18}" text-anchor="middle" class="tick">${t}</text>`).join('')}
-    <text x="${(pad.l + W - pad.r) / 2}" y="${H - 6}" text-anchor="middle" class="axis">Runtime, min</text>
     <text transform="translate(15 ${(pad.t + H - pad.b) / 2}) rotate(-90)" text-anchor="middle" class="axis">Depth, ${unit('depth')}</text>
     <polygon points="${normal.profile.map(pt).join(' ')}" fill="#8fb3c4" opacity=".08"/>
     ${others.map((r) => `<polyline points="${r.profile.map(pt).join(' ')}" fill="none" stroke="${FAMILY[r.kind].colour}" stroke-width="1.5" stroke-dasharray="5 4" stroke-linejoin="round" opacity=".85"/>`).join('')}
     ${runs.map((r) => `<polyline points="${r.pts.join(' ')}" fill="none" stroke="${mixColours(r.o2).band}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`).join('')}
-    ${labels.join('')}`
+    ${labels.join('')}<g id="profile-cur"></g>`
+
+  // GF panel: GF99 and SurfGF of the normal plan over the same runtime axis.
+  const GH = gfSvg.clientHeight
+  const gpad = { t: 14, b: 46 }
+  const s = state.settings
+  const gMax = Math.max(100, Math.ceil(Math.max(...normal.samples.map((p) => p.surfGF)) / 50) * 50)
+  const gStep = gMax > 300 ? 100 : 50
+  const GY = (v: number): number => gpad.t + ((gMax - v) / gMax) * (GH - gpad.t - gpad.b)
+  const gt: number[] = []
+  for (let v = 0; v <= gMax; v += gStep) gt.push(v)
+  const gfLine = (key: 'gf99' | 'surfGF'): string => normal.samples.map((p) => `${X(p.runtime).toFixed(1)},${GY(p[key]).toFixed(1)}`).join(' ')
+  const limit = (v: number, name: string): string => `<line x1="${pad.l}" x2="${W - pad.r}" y1="${GY(v)}" y2="${GY(v)}" stroke="#39d98a" stroke-opacity=".55" stroke-dasharray="4 3"/>
+    <text x="${W - pad.r - 4}" y="${GY(v) - 4}" text-anchor="end" class="lbl" fill="#39d98a">${name} ${v}</text>`
+  gfSvg.innerHTML = `
+    ${gt.map((v) => `<line x1="${pad.l}" x2="${W - pad.r}" y1="${GY(v)}" y2="${GY(v)}" stroke="#8fb3c4" stroke-opacity="${v === 0 ? 0.9 : 0.18}"/>
+      <text x="${pad.l - 6}" y="${GY(v) + 4}" text-anchor="end" class="tick">${v}</text>`).join('')}
+    ${xt.map((t) => `<text x="${X(t)}" y="${GH - gpad.b + 18}" text-anchor="middle" class="tick">${t}</text>`).join('')}
+    <text x="${(pad.l + W - pad.r) / 2}" y="${GH - 6}" text-anchor="middle" class="axis">Runtime, min</text>
+    <text transform="translate(15 ${(gpad.t + GH - gpad.b) / 2}) rotate(-90)" text-anchor="middle" class="axis">GF, %</text>
+    ${limit(s.gfHigh, 'GF High')}${s.gfLow !== s.gfHigh ? limit(s.gfLow, 'GF Low') : ''}
+    <polyline points="${gfLine('surfGF')}" fill="none" stroke="${GF_COLOUR.surfGF}" stroke-width="1.5" stroke-linejoin="round"/>
+    <polyline points="${gfLine('gf99')}" fill="none" stroke="${GF_COLOUR.gf99}" stroke-width="2.5" stroke-linejoin="round"/>
+    <g id="gf-cur"></g>`
+  profileGeom = { X, Y: (m) => Y(m * df), GY, x1, left: pad.l, right: W - pad.r, top: pad.t, bottom: H - pad.b, gTop: gpad.t, gBottom: GH - gpad.b }
+  drawProfileCursor()
 
   const gases = [...new Set(runs.map((r) => r.o2))]
   $('profile-legend').innerHTML =
+    `<span><i style="background:${GF_COLOUR.gf99}"></i>GF99</span><span><i style="background:${GF_COLOUR.surfGF}"></i>SurfGF</span>` +
     gases.map((o2) => `<span><i style="background:${mixColours(o2).band};height:4px"></i>${esc(mixName(o2))}</span>`).join('') +
     [...new Map(others.map((r) => [r.kind, r])).values()].map((r) => `<span><i style="background:repeating-linear-gradient(90deg,${FAMILY[r.kind].colour} 0 5px,transparent 5px 8px)"></i>${FAMILY[r.kind].label}</span>`).join('')
 }
@@ -684,6 +821,7 @@ function renderPlan(results: ScenarioResult[], bt: number): void {
   $('bt-follow').hidden = state.planBT === null
   planResults = results
   drawProfile()
+  $('sc-unit').textContent = unit('pressure')
 
   const normal = results.find((r) => r.kind === 'normal')
   if (!normal) {
@@ -764,6 +902,7 @@ function update(mutate: () => void): void {
 
 function render(): void {
   frame = 0
+  cursorPlans.clear()
   solution = solve(state.cylinders, state.settings)
   const max = solution.maxBT
   const atMax = max !== null ? planAt(state.cylinders, state.settings, max) : []
@@ -838,6 +977,22 @@ $('copy').addEventListener('click', async () => {
   }
   setTimeout(() => (btn.textContent = 'Copy'), 1600)
 })
+
+attachCursor($('chart'), (px) => {
+  const geo = chartGeom
+  const span = geo ? geo.X(geo.x1) - geo.X(geo.x0) : 0
+  const bt = px === null || !geo || span <= 0 ? null : Math.round(geo.x0 + ((px - geo.X(geo.x0)) / span) * (geo.x1 - geo.x0))
+  if (bt === chartCursor) return
+  chartCursor = bt
+  drawChartCursor()
+})
+for (const id of ['profile', 'gf']) {
+  attachCursor($(id), (px) => {
+    const geo = profileGeom
+    profileCursor = px === null || !geo ? null : clamp(((px - geo.left) / (geo.right - geo.left)) * geo.x1, 0, geo.x1)
+    drawProfileCursor()
+  })
+}
 
 const chartObserver = new ResizeObserver(() => drawChart())
 chartObserver.observe($('chart'))

@@ -116,6 +116,23 @@ export interface ProfilePoint {
   o2: number
 }
 
+/**
+ * State of the dive at one moment: every half minute or less, and at every vertex of the profile.
+ * For graphs and readouts only: the plan itself does not read the samples.
+ */
+export interface Sample {
+  runtime: number
+  depth: number
+  /** O2 % of the gas breathed up to this moment (0 for the start sample). */
+  o2: number
+  /** Gradient factor at the current depth, % (Shearwater "GF99"). 0 while no compartment is supersaturated. */
+  gf99: number
+  /** Gradient factor if the diver were at the surface now, % (Shearwater "SurfGF"). */
+  surfGF: number
+  /** Pressure of every cylinder, bar. A lost cylinder keeps the value it had when it was lost. */
+  pressures: number[]
+}
+
 export interface ScenarioResult {
   kind: ScenarioKind
   label: string
@@ -141,6 +158,8 @@ export interface ScenarioResult {
   surfaceGF: number
   /** Depth over runtime, from the surface back to the surface. Consecutive points are joined by straight lines. */
   profile: ProfilePoint[]
+  /** Empty in the scenarios that `solve` runs: only `planAt` records samples. */
+  samples: Sample[]
 }
 
 export interface EnvelopePoint {
@@ -169,6 +188,8 @@ export interface Solution {
 const EPS = 1e-9
 /** Hard cap on a single stop – protects the UI from runaway profiles. */
 const MAX_STOP_MINUTES = 600
+/** Longest time between two samples of a segment, minutes. */
+const SAMPLE_STEP = 0.5
 /** Longest bottom time the solver explores. */
 export const MAX_BT = 180
 
@@ -189,7 +210,41 @@ class Dive {
   otu = 0
   profile: ProfilePoint[] = [{ runtime: 0, depth: 0, o2: 0 }]
 
-  constructor(readonly tanks: Tank[]) {}
+  samples: Sample[] = []
+
+  constructor(readonly tanks: Tank[], readonly record = false) {
+    if (record) this.samples.push(this.sample(0, 0, 0, this.tissues, tanks.map((t) => t.pressure)))
+  }
+
+  private sample(runtime: number, depth: number, fO2: number, tissues: Tissues, pressures: number[]): Sample {
+    return {
+      runtime,
+      depth,
+      o2: Math.round(fO2 * 100),
+      gf99: currentGF(tissues, depthToPressure(depth)),
+      surfGF: currentGF(tissues, SURFACE_PRESSURE),
+      pressures,
+    }
+  }
+
+  /**
+   * Samples inside the segment that `breathe` is about to apply. Each one is computed from the start of the
+   * segment (the Schreiner equation is exact for a part of a linear segment), so the dive state is not touched
+   * and the plan is the same with and without samples.
+   */
+  private recordSegment(toDepth: number, minutes: number, fO2: number, from: number[], rmv: number): void {
+    const n = Math.ceil(minutes / SAMPLE_STEP - EPS)
+    const groupVolume = from.reduce((sum, i) => sum + this.tanks[i].volume, 0)
+    for (let k = 1; k <= n; k++) {
+      const t = (minutes * k) / n
+      const depth = this.depth + ((toDepth - this.depth) * k) / n
+      const tissues = loadSegment(this.tissues, this.depth, depth, t, 1 - fO2)
+      const avgPressure = (depthToPressure(this.depth) + depthToPressure(depth)) / 2
+      const dropBar = groupVolume > 0 ? (rmv * (avgPressure / SURFACE_PRESSURE) * t) / groupVolume : 0
+      const pressures = this.tanks.map((tank, i) => tank.pressure - (from.includes(i) ? dropBar : 0))
+      this.samples.push(this.sample(this.runtime + t, depth, fO2, tissues, pressures))
+    }
+  }
 
   /** Indices of present, not-lost cylinders filled with mix fO2. */
   group(fO2: number): number[] {
@@ -206,6 +261,7 @@ class Dive {
       this.depth = toDepth
       return
     }
+    if (this.record) this.recordSegment(toDepth, minutes, fO2, from, rmv)
     const avgPressure = (depthToPressure(this.depth) + depthToPressure(toDepth)) / 2
     this.tissues = loadSegment(this.tissues, this.depth, toDepth, minutes, 1 - fO2)
 
@@ -358,7 +414,7 @@ function scenarioSpecs(cyls: Cylinder[], bottom: boolean[], s: Settings): Scenar
   return specs
 }
 
-function runScenario(cyls: Cylinder[], bottom: boolean[], s: Settings, bt: number, spec: ScenarioSpec): ScenarioResult {
+function runScenario(cyls: Cylinder[], bottom: boolean[], s: Settings, bt: number, spec: ScenarioSpec, record = false): ScenarioResult {
   const tanks: Tank[] = cyls.map((c, i) => ({
     volume: cylinderType(c.typeId).volume,
     fO2: c.o2 / 100,
@@ -366,7 +422,7 @@ function runScenario(cyls: Cylinder[], bottom: boolean[], s: Settings, bt: numbe
     lost: spec.lostDeco.includes(i),
     present: c.active,
   }))
-  const dive = new Dive(tanks)
+  const dive = new Dive(tanks, record)
   const bottomIdx = bottom.flatMap((b, i) => (b ? [i] : []))
   const bottomMix = leanestMix(tanks, bottomIdx)
   /** Fallback mix of the ascent: after a bottom-gas loss only the remaining cylinders can supply it. */
@@ -416,6 +472,7 @@ function runScenario(cyls: Cylinder[], bottom: boolean[], s: Settings, bt: numbe
     firstStop,
     surfaceGF: currentGF(dive.tissues, depthToPressure(0)),
     profile: dive.profile,
+    samples: dive.samples,
   }
 }
 
@@ -442,11 +499,11 @@ function analyse(cyls: Cylinder[], s: Settings): { errors: string[]; warnings: s
   return { errors, warnings, bottom }
 }
 
-/** Run every scenario for one bottom time. */
+/** Run every scenario for one bottom time, with samples for the graphs. */
 export function planAt(cyls: Cylinder[], s: Settings, bt: number): ScenarioResult[] {
   const { errors, bottom } = analyse(cyls, s)
   if (errors.length) return []
-  return scenarioSpecs(cyls, bottom, s).map((spec) => runScenario(cyls, bottom, s, bt, spec))
+  return scenarioSpecs(cyls, bottom, s).map((spec) => runScenario(cyls, bottom, s, bt, spec, true))
 }
 
 /** Shortest meaningful bottom time: the descent itself, rounded up to a whole minute. */

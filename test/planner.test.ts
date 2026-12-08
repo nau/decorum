@@ -114,3 +114,41 @@ describe('dive profile', () => {
     }
   })
 })
+
+describe('samples of a plan', () => {
+  const air: Settings = { ...rosalie, depth: 30, gfLow: 100, gfHigh: 100, reserve: 0 }
+  const twins = [cyl('s12', 21, 232), cyl('s12', 21, 232)]
+
+  it('end on the values of the plan, and pass the turn pressures at the end of the bottom time', () => {
+    for (const r of planAt(rack, rosalie, 20)) {
+      const last = r.samples[r.samples.length - 1]
+      expect(last.runtime).toBeCloseTo(r.runtime, 9)
+      expect(last.depth).toBe(0)
+      expect(last.surfGF).toBeCloseTo(r.surfaceGF, 9)
+      expect(last.gf99).toBeCloseTo(last.surfGF, 9)
+      r.endPressures.forEach((p, i) => { if (!r.lost.includes(i)) expect(last.pressures[i]).toBeCloseTo(p, 9) })
+      const turn = r.samples.find((x) => Math.abs(x.runtime - 20) < 1e-9)!
+      turn.pressures.forEach((p, i) => { if (!r.lost.includes(i)) expect(p).toBeCloseTo(r.turnPressures[i], 9) })
+      for (let i = 1; i < r.samples.length; i++) {
+        expect(r.samples[i].runtime - r.samples[i - 1].runtime).toBeLessThanOrEqual(0.5 + 1e-9)
+      }
+    }
+  })
+
+  // Reference: the 16 min no-stop limit at 30 m on air, GF 100/100 (test "ZHL-16C" above). SurfGF 100 % is the
+  // no-stop limit by definition, so SurfGF at the end of the bottom time is below 100 at 16 min and above at 17.
+  it('show SurfGF below 100 % at the no-stop limit and above 100 % one minute later', () => {
+    const surfGFAtTurn = (bt: number): number =>
+      planAt(twins, air, bt)[0].samples.find((x) => Math.abs(x.runtime - bt) < 1e-9)!.surfGF
+    expect(surfGFAtTurn(16)).toBeLessThan(100)
+    expect(surfGFAtTurn(16)).toBeGreaterThan(95)
+    expect(surfGFAtTurn(17)).toBeGreaterThan(100)
+  })
+
+  it('do not change the plan: solve (no samples) and planAt (samples) agree', () => {
+    const sol = solve(rack, rosalie)
+    const plan = planAt(rack, rosalie, sol.maxBT! + 1).reduce((a, b) => (b.margin < a.margin ? b : a))
+    expect(plan.margin).toBe(sol.bottleneck!.margin)
+    expect(plan.tts).toBe(sol.bottleneck!.tts)
+  })
+})
