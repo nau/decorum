@@ -35,6 +35,15 @@ Gestures on a cylinder: swipe ↕ O₂ %, swipe ↔ cylinder type, tap on/off. K
 ZHL-16C + GF, open-circuit nitrox only (no helium), ideal gas, 1030 kg/m³ water. A gas-plan check, not a
 certified planner. Cross-check with Subsurface / MultiDeco / your computer's planner.
 
+## Use it on a phone
+
+Open https://nau.github.io/decorum/ and add it to the home screen:
+
+- iPhone (Safari): Share → Add to Home Screen.
+- Android (Chrome): menu → Install app.
+
+After the first visit it works offline: a service worker caches the page. A new deploy is picked up the next time the app opens with a network.
+
 ## License
 
 Apache License 2.0, see [LICENSE](LICENSE).

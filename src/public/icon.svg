@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Full-bleed background so the icon also works as a maskable icon; artwork stays in the 80% safe zone. -->
+  <rect width="512" height="512" fill="#062435"/>
+  <!-- Valve and neck -->
+  <rect x="226" y="92" width="60" height="26" rx="6" fill="#93b6c6"/>
+  <rect x="242" y="114" width="28" height="26" fill="#93b6c6"/>
+  <!-- Cylinder body -->
+  <rect x="181" y="136" width="150" height="290" rx="72" fill="#ff7a2e"/>
+  <!-- Nitrox band -->
+  <rect x="181" y="196" width="150" height="40" fill="#2bb673"/>
+  <!-- Turn-pressure mark -->
+  <rect x="160" y="318" width="192" height="12" rx="6" fill="#eaf6fb"/>
+</svg>

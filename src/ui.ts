@@ -594,3 +594,17 @@ const chartObserver = new ResizeObserver(() => drawChart())
 chartObserver.observe($('chart'))
 
 render()
+
+// Offline web app: cache the page so it opens without a network. Service workers need https or localhost.
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  // When a new deploy takes control, reload once so the page and its cache are the same version.
+  let reloaded = false
+  if (navigator.serviceWorker.controller) {
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (reloaded) return
+      reloaded = true
+      location.reload()
+    })
+  }
+  navigator.serviceWorker.register('./sw.js').catch((e: unknown) => console.warn('Service worker not registered', e))
+}

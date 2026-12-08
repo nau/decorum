@@ -1,7 +1,10 @@
 // Bundles src/ui.ts into one self-contained page: dist/index.html.
+// For the offline web app it also copies src/public/* (manifest, icons) and writes dist/sw.js
+// with a cache version hashed from all dist files.
 // `node build.mjs --watch` rebuilds on every change and serves dist/ on http://localhost:8000.
 import { context } from 'esbuild'
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { cpSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 
 const watch = process.argv.includes('--watch')
 
@@ -16,9 +19,23 @@ const inlineIntoHtml = {
       const html = readFileSync('src/index.html', 'utf8').replace('/*__APP__*/', () => js)
       mkdirSync('dist', { recursive: true })
       writeFileSync('dist/index.html', html)
+      cpSync('src/public', 'dist', { recursive: true })
+      writeServiceWorker()
       console.log(`dist/index.html ${html.length} bytes`)
     })
   },
+}
+
+/** Writes dist/sw.js: precache list = every dist file, cache version = hash of their contents. */
+function writeServiceWorker() {
+  const files = readdirSync('dist').filter((f) => f !== 'sw.js').sort()
+  const hash = createHash('sha256')
+  for (const f of files) hash.update(f).update(readFileSync(`dist/${f}`))
+  const precache = ['./', ...files.filter((f) => f !== 'index.html').map((f) => `./${f}`)]
+  const sw = readFileSync('src/sw.js', 'utf8')
+    .replace('__VERSION__', hash.digest('hex').slice(0, 12))
+    .replace('__PRECACHE__', JSON.stringify(precache))
+  writeFileSync('dist/sw.js', sw)
 }
 
 const ctx = await context({
@@ -27,13 +44,15 @@ const ctx = await context({
   format: 'iife',
   target: 'es2020',
   write: false,
+  // Never written (write: false), but esbuild's serve mode refuses to start without an output path.
+  outfile: 'dist/app.js',
   legalComments: 'none',
   plugins: [inlineIntoHtml],
 })
 
 if (watch) {
   await ctx.watch()
-  const { port } = await ctx.serve({ servedir: 'dist', port: 8000 })
+  const { port } = await ctx.serve({ servedir: 'dist', port: Number(process.env.PORT) || 8000 })
   console.log(`watching… http://localhost:${port}`)
 } else {
   await ctx.rebuild()
