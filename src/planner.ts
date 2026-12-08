@@ -108,6 +108,14 @@ export interface Stop {
   switchOnly: boolean
 }
 
+/** One vertex of the dive profile. */
+export interface ProfilePoint {
+  runtime: number
+  depth: number
+  /** O2 % of the gas breathed on the segment that ends at this point (0 for the start point). */
+  o2: number
+}
+
 export interface ScenarioResult {
   kind: ScenarioKind
   label: string
@@ -131,6 +139,8 @@ export interface ScenarioResult {
   firstStop: number
   /** SurfGF on arrival at the surface, %. */
   surfaceGF: number
+  /** Depth over runtime, from the surface back to the surface. Consecutive points are joined by straight lines. */
+  profile: ProfilePoint[]
 }
 
 export interface EnvelopePoint {
@@ -177,6 +187,7 @@ class Dive {
   runtime = 0
   cns = 0
   otu = 0
+  profile: ProfilePoint[] = [{ runtime: 0, depth: 0, o2: 0 }]
 
   constructor(readonly tanks: Tank[]) {}
 
@@ -208,6 +219,7 @@ class Dive {
     this.accumulateOxygenToxicity(fO2 * avgPressure, minutes)
     this.depth = toDepth
     this.runtime += minutes
+    this.profile.push({ runtime: this.runtime, depth: toDepth, o2: Math.round(fO2 * 100) })
   }
 
   private accumulateOxygenToxicity(ppO2: number, minutes: number): void {
@@ -403,6 +415,7 @@ function runScenario(cyls: Cylinder[], bottom: boolean[], s: Settings, bt: numbe
     otu: dive.otu,
     firstStop,
     surfaceGF: currentGF(dive.tissues, depthToPressure(0)),
+    profile: dive.profile,
   }
 }
 

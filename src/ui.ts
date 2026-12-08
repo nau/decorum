@@ -525,6 +525,73 @@ function drawChart(): void {
 
 // ───────────────────────────── Detailed plan ─────────────────────────────
 
+/** Scenarios of the chosen bottom time, kept so that the profile can be drawn again after a resize. */
+let planResults: ScenarioResult[] = []
+
+/** Dive profile of the chosen bottom time: depth over runtime, the normal plan coloured by the gas breathed. */
+function drawProfile(): void {
+  const svg = $('profile') as unknown as SVGSVGElement
+  const W = svg.clientWidth
+  const H = svg.clientHeight
+  const normal = planResults.find((r) => r.kind === 'normal')
+  if (!normal || W < 50) {
+    svg.innerHTML = ''
+    $('profile-legend').innerHTML = ''
+    return
+  }
+  const pad = { l: 58, r: 14, t: 16, b: 46 }
+  const others = planResults.filter((r) => r.kind !== 'normal')
+  const tMax = Math.max(...planResults.map((r) => r.runtime))
+  const dMax = Math.max(...normal.profile.map((p) => p.depth))
+  const xStep = tMax > 120 ? 30 : tMax > 60 ? 20 : tMax > 30 ? 10 : 5
+  const yStep = dMax > 60 ? 20 : dMax > 30 ? 10 : 5
+  const x1 = tMax * 1.03
+  const y1 = Math.ceil(dMax / yStep) * yStep
+  const X = (t: number): number => pad.l + (t / x1) * (W - pad.l - pad.r)
+  const Y = (d: number): number => pad.t + (d / y1) * (H - pad.t - pad.b)
+  const pt = (p: { runtime: number; depth: number }): string => `${X(p.runtime).toFixed(1)},${Y(p.depth).toFixed(1)}`
+
+  const xt: number[] = []
+  for (let t = 0; t <= x1; t += xStep) xt.push(t)
+  const yt: number[] = []
+  for (let d = 0; d <= y1; d += yStep) yt.push(d)
+
+  // One polyline per run of segments on the same gas.
+  const runs: { o2: number; pts: string[] }[] = []
+  normal.profile.forEach((p, i) => {
+    if (i === 0) return
+    const last = runs[runs.length - 1]
+    if (last && last.o2 === p.o2) last.pts.push(pt(p))
+    else runs.push({ o2: p.o2, pts: [pt(normal.profile[i - 1]), pt(p)] })
+  })
+
+  // Stop labels, where the flat segment is long enough to carry one.
+  const labels = normal.stops
+    .filter((st) => !st.switchOnly || st.minutes > 0)
+    .map((st) => {
+      const xa = X(st.leaveRuntime - st.minutes)
+      const xb = X(st.leaveRuntime)
+      if (xb - xa < 34) return ''
+      return `<text x="${(xa + xb) / 2}" y="${Y(st.depth) + 17}" text-anchor="middle" class="lbl" fill="${mixColours(st.o2).band}">${st.depth} m · ${st.minutes}′</text>`
+    })
+
+  svg.innerHTML = `
+    ${yt.map((d) => `<line x1="${pad.l}" x2="${W - pad.r}" y1="${Y(d)}" y2="${Y(d)}" stroke="#8fb3c4" stroke-opacity="${d === 0 ? 0.9 : 0.18}"/>
+      <text x="${pad.l - 6}" y="${Y(d) + 4}" text-anchor="end" class="tick">${d}</text>`).join('')}
+    ${xt.map((t) => `<text x="${X(t)}" y="${H - pad.b + 18}" text-anchor="middle" class="tick">${t}</text>`).join('')}
+    <text x="${(pad.l + W - pad.r) / 2}" y="${H - 6}" text-anchor="middle" class="axis">Runtime, min</text>
+    <text transform="translate(15 ${(pad.t + H - pad.b) / 2}) rotate(-90)" text-anchor="middle" class="axis">Depth, m</text>
+    <polygon points="${normal.profile.map(pt).join(' ')}" fill="#8fb3c4" opacity=".08"/>
+    ${others.map((r) => `<polyline points="${r.profile.map(pt).join(' ')}" fill="none" stroke="${FAMILY[r.kind].colour}" stroke-width="1.5" stroke-dasharray="5 4" stroke-linejoin="round" opacity=".85"/>`).join('')}
+    ${runs.map((r) => `<polyline points="${r.pts.join(' ')}" fill="none" stroke="${mixColours(r.o2).band}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`).join('')}
+    ${labels.join('')}`
+
+  const gases = [...new Set(runs.map((r) => r.o2))]
+  $('profile-legend').innerHTML =
+    gases.map((o2) => `<span><i style="background:${mixColours(o2).band};height:4px"></i>${esc(mixName(o2))}</span>`).join('') +
+    [...new Map(others.map((r) => [r.kind, r])).values()].map((r) => `<span><i style="background:repeating-linear-gradient(90deg,${FAMILY[r.kind].colour} 0 5px,transparent 5px 8px)"></i>${FAMILY[r.kind].label}</span>`).join('')
+}
+
 function renderPlan(results: ScenarioResult[], bt: number): void {
   const slider = $<HTMLInputElement>('bt')
   const lo = solution.minBT
@@ -534,6 +601,8 @@ function renderPlan(results: ScenarioResult[], bt: number): void {
   slider.value = String(bt)
   $('bt-out').textContent = `${bt} min${solution.maxBT === bt ? ' (max)' : ''}`
   $('bt-follow').hidden = state.planBT === null
+  planResults = results
+  drawProfile()
 
   const normal = results.find((r) => r.kind === 'normal')
   if (!normal) {
@@ -683,6 +752,8 @@ $('copy').addEventListener('click', async () => {
 
 const chartObserver = new ResizeObserver(() => drawChart())
 chartObserver.observe($('chart'))
+const profileObserver = new ResizeObserver(() => drawProfile())
+profileObserver.observe($('profile'))
 
 render()
 

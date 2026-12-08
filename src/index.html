@@ -252,8 +252,8 @@ button:focus-visible,input:focus-visible,.cy:focus-visible{outline:3px solid var
 .tick{font:500 13px var(--cond);fill:var(--mute)}
 .axis{font:600 13px Barlow,sans-serif;fill:var(--ink)}
 .lbl{font:600 14px var(--cond);paint-order:stroke;stroke:var(--panel);stroke-width:4px}
-#legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--mute);margin-top:8px}
-#legend i{display:inline-block;width:16px;height:3px;margin-right:6px;vertical-align:middle;border-radius:2px}
+#legend,.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--mute);margin-top:8px}
+#legend i,.legend i{display:inline-block;width:16px;height:3px;margin-right:6px;vertical-align:middle;border-radius:2px}
 </style>
     <div class="chart-box">
       <h2>Gas margin vs bottom time</h2>
@@ -321,6 +321,8 @@ tr.fail td:first-child{color:var(--buoy)}
     <output id="bt-out"></output>
     <button type="button" class="ghost" id="bt-follow" hidden>Back to max</button>
   </div>
+  <div class="fig" style="margin-top:14px"><svg id="profile" role="img" aria-label="Dive profile: depth versus runtime"></svg></div>
+  <div id="profile-legend" class="legend"></div>
   <div class="plan-grid">
     <div><h2 style="font-size:22px;margin-bottom:6px">Normal deco</h2><div id="schedule"></div></div>
     <div><h2 style="font-size:22px;margin-bottom:6px">Scenarios: pressure at surface, bar</h2><div id="scenarios"></div></div>

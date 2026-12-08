@@ -97,3 +97,20 @@ describe('air deco, last stop 6 m', () => {
     expect(normal.runtime).toBeLessThanOrEqual(41.7)
   })
 })
+
+describe('dive profile', () => {
+  it('runs from the surface to the planned depth and back, and agrees with the runtime and the stops', () => {
+    // Source: consistency with the schedule of the same plan (no external reference; the profile is a trace of it).
+    const normal = planAt(rack, rosalie, 20)[0]
+    const p = normal.profile
+    expect(p[0]).toEqual({ runtime: 0, depth: 0, o2: 0 })
+    expect(Math.max(...p.map((q) => q.depth))).toBe(45)
+    expect(p[p.length - 1].depth).toBe(0)
+    expect(p[p.length - 1].runtime).toBeCloseTo(normal.runtime, 9)
+    for (let i = 1; i < p.length; i++) expect(p[i].runtime).toBeGreaterThan(p[i - 1].runtime)
+    // Every stop appears as a flat segment at its depth that ends at the stop's leave time.
+    for (const st of normal.stops) {
+      expect(p.some((q, i) => i > 0 && q.depth === st.depth && p[i - 1].depth === st.depth && Math.abs(q.runtime - st.leaveRuntime) < 1e-9)).toBe(true)
+    }
+  })
+})
