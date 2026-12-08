@@ -33,8 +33,8 @@ function writeServiceWorker() {
   for (const f of files) hash.update(f).update(readFileSync(`dist/${f}`))
   const precache = ['./', ...files.filter((f) => f !== 'index.html').map((f) => `./${f}`)]
   const sw = readFileSync('src/sw.js', 'utf8')
-    .replace('__VERSION__', hash.digest('hex').slice(0, 12))
-    .replace('__PRECACHE__', JSON.stringify(precache))
+    .replaceAll('__VERSION__', hash.digest('hex').slice(0, 12))
+    .replaceAll('__PRECACHE__', JSON.stringify(precache))
   writeFileSync('dist/sw.js', sw)
 }
 
@@ -52,6 +52,7 @@ const ctx = await context({
 
 if (watch) {
   await ctx.watch()
+  // PORT: the Claude desktop preview (.claude/launch.json) may assign another port when 8000 looks busy.
   const { port } = await ctx.serve({ servedir: 'dist', port: Number(process.env.PORT) || 8000 })
   console.log(`watching… http://localhost:${port}`)
 } else {
