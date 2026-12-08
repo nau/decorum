@@ -24,6 +24,7 @@ import {
   type Solution,
 } from './planner'
 import { decodePlan, encodePlan } from './share'
+import { iosInstallHint } from './install'
 import { defaultUnits, factor, stopDepth, toDisplay, toMetric, unitLabel, type Quantity, type UnitSystem } from './units'
 
 // ───────────────────────────── State & persistence ─────────────────────────────
@@ -1008,6 +1009,57 @@ const profileObserver = new ResizeObserver(() => drawProfile())
 profileObserver.observe($('profile'))
 
 render()
+
+// ───────────────────────────── Install bar ─────────────────────────────
+
+/** Set to "off" when the diver closes the install bar, or installs the app. */
+const INSTALL_KEY = 'decorum.install'
+
+/** The Share icon of Safari, so the diver knows which button the text means. */
+const SHARE_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M6 11H5v10h14V11h-1"/></svg>'
+
+function setupInstallBar(): void {
+  const bar = $('install')
+  const go = $('install-go')
+  const dismissed = (): boolean => {
+    try {
+      return localStorage.getItem(INSTALL_KEY) === 'off'
+    } catch {
+      return false
+    }
+  }
+  const close = (): void => {
+    bar.hidden = true
+    try {
+      localStorage.setItem(INSTALL_KEY, 'off')
+    } catch {
+      // Private mode: the bar comes back on the next visit.
+    }
+  }
+  $('install-x').addEventListener('click', close)
+  window.addEventListener('appinstalled', close)
+
+  // Chrome on Android (and desktop Chrome, Edge): the browser gives an event that opens its install dialog.
+  window.addEventListener('beforeinstallprompt', (e) => {
+    if (dismissed()) return
+    e.preventDefault()
+    $('install-text').innerHTML = '<b>Install Decorum</b> – it opens from the home screen and works offline.'
+    go.hidden = false
+    go.onclick = () => {
+      bar.hidden = true
+      void (e as Event & { prompt: () => Promise<unknown> }).prompt()
+    }
+    bar.hidden = false
+  })
+
+  // Safari on iPhone and iPad has no such event: the page can only tell the diver where to tap.
+  const standalone = (navigator as Navigator & { standalone?: boolean }).standalone === true || matchMedia('(display-mode: standalone)').matches
+  if (!dismissed() && iosInstallHint(navigator.userAgent, navigator.maxTouchPoints, standalone)) {
+    $('install-text').innerHTML = `<b>Install Decorum</b> – tap ${SHARE_ICON} <b>Share</b>, then <b>Add to Home Screen</b>. It then works offline.`
+    bar.hidden = false
+  }
+}
+setupInstallBar()
 
 // Offline web app: cache the page so it opens without a network. Service workers need https or localhost.
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
