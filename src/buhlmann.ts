@@ -62,6 +62,14 @@ export const pressureToDepth = (p: number): number => (p - SURFACE_PRESSURE) / B
  */
 export const mod = (fO2: number, ppO2Limit: number): number => pressureToDepth(ppO2Limit / fO2)
 
+/**
+ * Deepest stop on the 3 m grid where a mix may be switched to. The MOD is rounded down with a 0.3 m
+ * tolerance, as Subsurface does (core/dive.cpp gas_mod): O2 at 1.6 has a MOD of 5.8 m in salt water
+ * (1.619 bar at 6 m), and a strict ppO2 check would never let the diver breathe it at a 6 m last stop.
+ * Round-to-nearest is not used: it would allow EAN90 at 9 m (ppO2 1.73).
+ */
+export const switchDepth = (fO2: number, ppO2Limit: number): number => Math.floor(mod(fO2, ppO2Limit) / 3 + 0.1) * 3
+
 /** Immutable snapshot of the 16 compartment nitrogen tensions. */
 export type Tissues = Float64Array
 

@@ -8,7 +8,7 @@
  * Keyboard equivalents on a focused cylinder: ↑/↓, ←/→, Enter/Space.
  */
 
-import { mod } from './buhlmann'
+import { mod, switchDepth } from './buhlmann'
 import {
   CYLINDER_TYPES,
   cylinderType,
@@ -156,9 +156,12 @@ function rackCaption(c: Cylinder, i: number): string {
   const t = cylinderType(c.typeId)
   if (!c.active) return `<b>off</b><span>${esc(t.label)} · ${t.workingPressure} bar</span>`
   const role = solution.bottomCapable[i] ? 'bottom' : 'deco'
-  const m = Math.floor(mod(c.o2 / 100, solution.bottomCapable[i] ? state.settings.ppO2Bottom : state.settings.ppO2Deco))
+  const fO2 = c.o2 / 100
   const litres = r0(t.volume * c.pressure)
-  return `<b>${role} · ${esc(mixName(c.o2))}</b><span>MOD ${m} m · ${litres} L</span>`
+  const depthInfo = solution.bottomCapable[i]
+    ? `MOD ${Math.floor(mod(fO2, state.settings.ppO2Bottom))} m`
+    : `switch ${switchDepth(fO2, state.settings.ppO2Deco)} m`
+  return `<b>${role} · ${esc(mixName(c.o2))}</b><span>${depthInfo} · ${litres} L</span>`
 }
 
 /** Build the four cylinder slots once; later updates only swap their inner SVG so pointer capture survives. */

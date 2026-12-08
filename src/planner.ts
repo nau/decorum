@@ -10,8 +10,10 @@
  *  - Ideal gas: litres = water volume × bar (no compressibility correction, slightly optimistic above ~230 bar).
  *  - Bottom time includes the descent. Descent and bottom are breathed from all bottom-capable cylinders,
  *    balanced by pressure drop (sidemount alternation).
- *  - On the ascent the richest available mix whose ppO2 ≤ deco limit is breathed. Switches happen on the
- *    3 m grid at the first stop depth not deeper than the MOD, followed by an optional switch stop.
+ *  - On the ascent the richest available mix is breathed from its switch depth: the MOD at the deco ppO2
+ *    limit, rounded down to the 3 m grid with a 0.3 m tolerance (O2 at 6 m), then an optional switch stop.
+ *  - GF Low is anchored at the first stop on the 3 m grid (Baker). Subsurface and GasPlanner anchor it at the
+ *    raw GF Low ceiling, so their TTS can be 1–3 min longer at a low GF Low.
  *  - Lost deco gas: the cylinder is unavailable for the whole ascent (planning assumption).
  *  - Lost back gas cylinder: lost at the worst moment – at the end of the bottom phase – followed by a
  *    problem-solving period at depth on the stress RMV; its contents are gone.
@@ -21,7 +23,7 @@ import {
   currentGF,
   depthToPressure,
   loadSegment,
-  mod,
+  switchDepth,
   SURFACE_PRESSURE,
   surfaceTissues,
   toleratedPressure,
@@ -188,6 +190,7 @@ class Dive {
    * Gas is drawn so that every cylinder in the group drops by the same number of bar (balanced sidemount).
    */
   breathe(toDepth: number, minutes: number, fO2: number, from: number[], rmv: number): void {
+    if (minutes > 0 && from.length === 0) throw new Error(`No available cylinder holds the mix O₂ ${Math.round(fO2 * 100)}%`)
     if (minutes <= 0) {
       this.depth = toDepth
       return
@@ -236,13 +239,12 @@ function cnsLimit(ppO2: number): number | null {
 const isBottomCapable = (c: Cylinder, s: Settings): boolean =>
   c.active && (c.o2 / 100) * depthToPressure(s.depth) <= s.ppO2Bottom + EPS
 
-/** Richest available mix whose ppO2 at `depth` stays within the deco limit; falls back to the bottom mix. */
+/** Richest available mix allowed at `depth` by its grid switch depth (see `switchDepth`); falls back to the bottom mix. */
 function bestMix(dive: Dive, depth: number, s: Settings, bottomMix: number): number {
   let best = bottomMix
-  const pAmb = depthToPressure(depth)
   for (const t of dive.tanks) {
     if (!t.present || t.lost || t.pressure <= 0) continue
-    if (t.fO2 * pAmb <= s.ppO2Deco + EPS && t.fO2 > best) best = t.fO2
+    if (depth <= switchDepth(t.fO2, s.ppO2Deco) + EPS && t.fO2 > best) best = t.fO2
   }
   return best
 }
@@ -355,6 +357,8 @@ function runScenario(cyls: Cylinder[], bottom: boolean[], s: Settings, bt: numbe
   const dive = new Dive(tanks)
   const bottomIdx = bottom.flatMap((b, i) => (b ? [i] : []))
   const bottomMix = leanestMix(tanks, bottomIdx)
+  /** Fallback mix of the ascent: after a back-gas loss only the remaining cylinders can supply it. */
+  let ascentMix = bottomMix
 
   // Descent + bottom: all back-gas cylinders, balanced. Tissues loaded with the leanest bottom mix (conservative).
   const descentMinutes = s.depth / s.descentRate
@@ -366,10 +370,11 @@ function runScenario(cyls: Cylinder[], bottom: boolean[], s: Settings, bt: numbe
   if (spec.lostBack !== null) {
     tanks[spec.lostBack].lost = true
     const remaining = bottomIdx.filter((i) => i !== spec.lostBack)
-    dive.breathe(s.depth, s.stressMinutes, leanestMix(tanks, remaining), remaining, s.rmvStress)
+    ascentMix = leanestMix(tanks, remaining)
+    dive.breathe(s.depth, s.stressMinutes, ascentMix, remaining, s.rmvStress)
   }
 
-  const { stops, firstStop } = ascend(dive, s, bottomMix)
+  const { stops, firstStop } = ascend(dive, s, ascentMix)
 
   let margin = Infinity
   let limitingCylinder = -1
@@ -417,7 +422,7 @@ function analyse(cyls: Cylinder[], s: Settings): { errors: string[]; warnings: s
 
   cyls.forEach((c, i) => {
     if (!c.active || bottom[i]) return
-    if (mod(c.o2 / 100, s.ppO2Deco) < s.lastStop) {
+    if (switchDepth(c.o2 / 100, s.ppO2Deco) < s.lastStop) {
       warnings.push(`#${i + 1} ${mixName(c.o2)} exceeds the ppO₂ limit even at the last stop.`)
     }
   })

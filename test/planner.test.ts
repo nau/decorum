@@ -46,3 +46,42 @@ describe('gas envelope solver', () => {
     expect(solve([cyl('x11', 50, 200), ...rack.slice(1).map((c) => ({ ...c, active: false }))], rosalie).errors).not.toHaveLength(0)
   })
 })
+
+/**
+ * Reference plans: salt water, descent 20 m/min, ascent 10 m/min, 1 min switch stops, ppO2 deco 1.6.
+ * GasPlanner (github.com/jirkapok/GasPlanner, commit ff48b60) and Subsurface (core/dive.cpp gas_mod)
+ * round the MOD to the 3 m stop grid, so O2 (MOD 5.8 m at 1.6) is breathed at 6 m.
+ */
+const deco: Settings = {
+  ...rosalie, ppO2Bottom: 1.4, ppO2Deco: 1.6, switchStop: 1, rmvBottom: 10, rmvDeco: 10, rmvStress: 10, reserve: 0,
+}
+const big = (o2: number): Cylinder => cyl('s15', o2, 232)
+
+describe('gas switches on the stop grid', () => {
+  it('switches to O2 at 6 m: 45 m / 25 min air + O2, GF 50/80, last stop 6 → TTS ~28 min', () => {
+    // Source: Python port of GasPlanner's algorithm (ff48b60) gives TTS 28.3 min; the MOD rule is Subsurface core/dive.cpp:2571.
+    const normal = planAt([big(21), big(21), big(100), cyl('s15', 21, 0, false)], { ...deco, gfLow: 50, gfHigh: 80, lastStop: 6 }, 25)[0]
+    expect(normal.stops.some((st) => st.depth === 6 && st.o2 === 100)).toBe(true)
+    expect(normal.tts).toBeGreaterThanOrEqual(27)
+    expect(normal.tts).toBeLessThanOrEqual(30)
+  })
+
+  it('uses EAN50 at 21 m and O2 at 6 m: 30 m / 10 min, last stop 3', () => {
+    // Source: GasPlanner BuhlmannAlgorithm.spec.ts:374 (ff48b60): switch stops at 21 m and 6 m.
+    const normal = planAt([big(21), big(21), big(50), big(100)], { ...deco, depth: 30, lastStop: 3 }, 10)[0]
+    expect(normal.stops.some((st) => st.depth === 21 && st.o2 === 50)).toBe(true)
+    expect(normal.stops.some((st) => st.depth === 6 && st.o2 === 100)).toBe(true)
+  })
+})
+
+describe('lost back gas with two different back-gas mixes', () => {
+  it('never breathes the mix of the lost cylinder', () => {
+    // 40 m, air + EAN28 back gas, ppO2 deco 1.2 (EAN28 usable from 30 m). Losing the air cylinder
+    // must leave the diver on EAN28 for the whole ascent. Source: mass balance – gas must come from a cylinder.
+    const s: Settings = { ...deco, depth: 40, ppO2Bottom: 1.6, ppO2Deco: 1.2, lastStop: 3 }
+    const rack2 = [cyl('x11', 21, 200), cyl('x11', 28, 200), cyl('x11', 21, 200, false), cyl('x11', 21, 200, false)]
+    const lostAir = planAt(rack2, s, 15).find((r) => r.kind === 'lostBack' && r.lost.includes(0))!
+    expect(lostAir).toBeDefined()
+    for (const st of lostAir.stops) expect(st.o2).toBeGreaterThanOrEqual(28)
+  })
+})
