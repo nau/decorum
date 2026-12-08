@@ -168,7 +168,7 @@ button:focus-visible,input:focus-visible,.cy:focus-visible{outline:3px solid var
 .ghost{background:none;border:1px solid var(--line);border-radius:10px;padding:8px 14px;min-height:44px;cursor:pointer;color:var(--mute)}
 .result{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 28px;align-items:end;margin-top:14px;padding:16px 0 18px;border-bottom:1px solid var(--line)}
 .bt{display:flex;align-items:baseline;gap:8px}
-.bt #bt-big{font:700 clamp(72px,14vw,120px)/.9 var(--cond);color:var(--ok);font-variant-numeric:tabular-nums}
+.bt #bt-big{font:700 clamp(72px,14vw,120px)/.9 var(--cond);color:var(--ok);font-variant-numeric:tabular-nums;white-space:nowrap}
 .bt span{font:600 22px var(--cond);color:var(--mute)}
 .bt-cap{font-size:14px;color:var(--mute)}
 #facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 18px;margin:0}
@@ -263,7 +263,7 @@ button:focus-visible,input:focus-visible,.cy:focus-visible{outline:3px solid var
 .fig.gf{height:190px}
 .readout{min-height:46px;margin-top:10px;font:500 16px var(--cond);color:var(--mute);display:flex;flex-direction:column;justify-content:center;gap:2px}
 .readout div{display:flex;flex-wrap:wrap;gap:0 14px}
-.readout b{color:var(--ink);font-weight:600}
+.readout b{color:var(--ink);font-weight:600;display:inline-block;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .readout span[style] b{color:inherit}
 </style>
     <div class="chart-box">

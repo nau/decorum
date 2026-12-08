@@ -564,6 +564,12 @@ function attachCursor(svg: Element, set: (px: number | null) => void): void {
   })
 }
 
+/**
+ * A readout value in a box of `ch` characters, right-aligned. Every value has a fixed width, so the text
+ * after it does not move when the number gets a digit more or less (RT 26 → 26.5).
+ */
+const cell = (text: string | number, ch: number): string => `<b style="width:${ch}ch">${text}</b>`
+
 /** Bottom time under the cursor of the margin chart, or null. */
 let chartCursor: number | null = null
 /** Scales of the margin chart as drawn, for the cursor. */
@@ -598,17 +604,17 @@ function drawChartCursor(): void {
 
   const margins = geo.kinds
     .filter((k) => point.margins[k] !== undefined)
-    .map((k) => `<span style="color:${FAMILY[k].colour}">${FAMILY[k].label} <b>${fmtSigned(point.margins[k]!)}</b></span>`)
+    .map((k) => `<span style="color:${FAMILY[k].colour}">${FAMILY[k].label} ${cell(fmtSigned(point.margins[k]!), 5)}</span>`)
     .join('')
   let tanks = ''
   if (results.length) {
     // The scenario with the lowest margin: its pressures on surfacing are the ones that limit this bottom time.
     const worst = results.reduce((a, b) => (b.margin < a.margin ? b : a))
     const used = state.cylinders.flatMap((c, i) => (c.active ? [i] : []))
-    tanks = `<div>${used.map((i) => `<span>#${i + 1} <b>${fmtP(worst.turnPressures[i])}</b> → <b>${worst.lost.includes(i) ? '✕' : fmtP(worst.endPressures[i])}</b></span>`).join('')}
+    tanks = `<div>${used.map((i) => `<span>#${i + 1} ${cell(fmtP(worst.turnPressures[i]), 4)} → ${cell(worst.lost.includes(i) ? '✕' : fmtP(worst.endPressures[i]), 4)}</span>`).join('')}
       <span>${unit('pressure')}, turn → surface · ${esc(worst.label)}</span></div>`
   }
-  read.innerHTML = `<div><span>BT <b>${bt}</b> min</span>${margins}<span>${unit('pressure')} above reserve</span></div>${tanks}`
+  read.innerHTML = `<div><span>BT ${cell(bt, 3)} min</span>${margins}<span>${unit('pressure')} above reserve</span></div>${tanks}`
 }
 
 function drawChart(): void {
@@ -708,10 +714,10 @@ function drawProfileCursor(): void {
   const used = state.cylinders.flatMap((c, i) => (c.active ? [i] : []))
   // A stop on the 3 m grid has the name of the 10 ft grid (15 m is "50 ft", not 49 ft), as in the schedule.
   const onStop = p.depth < state.settings.depth - 0.01 && Math.abs(p.depth / 3 - Math.round(p.depth / 3)) < 1e-6
-  read.innerHTML = `<div><span>RT <b>${Math.round(p.runtime * 10) / 10}</b> min</span><span><b>${onStop ? fmtStop(Math.round(p.depth)) : fmtDepth(p.depth)}</b> ${unit('depth')}</span>
-      ${p.o2 ? `<span><b>${esc(mixName(p.o2))}</b></span>` : ''}
-      <span style="color:${GF_COLOUR.gf99}">GF99 <b>${r0(p.gf99)}</b>%</span><span style="color:${GF_COLOUR.surfGF}">SurfGF <b>${r0(p.surfGF)}</b>%</span></div>
-    <div>${used.map((i) => `<span>#${i + 1} <b>${fmtP(p.pressures[i])}</b></span>`).join('')}<span>${unit('pressure')}</span></div>`
+  read.innerHTML = `<div><span>RT ${cell(p.runtime.toFixed(1), 5)} min</span><span>${cell(onStop ? fmtStop(Math.round(p.depth)) : fmtDepth(p.depth), 3)} ${unit('depth')}</span>
+      <span><b style="width:6ch;text-align:left">${p.o2 ? esc(mixName(p.o2)) : '–'}</b></span>
+      <span style="color:${GF_COLOUR.gf99}">GF99 ${cell(r0(p.gf99), 3)}%</span><span style="color:${GF_COLOUR.surfGF}">SurfGF ${cell(r0(p.surfGF), 3)}%</span></div>
+    <div>${used.map((i) => `<span>#${i + 1} ${cell(fmtP(p.pressures[i]), 4)}</span>`).join('')}<span>${unit('pressure')}</span></div>`
 }
 
 /** Dive profile of the chosen bottom time: depth over runtime, the normal plan coloured by the gas breathed. */
