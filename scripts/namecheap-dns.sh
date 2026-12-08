@@ -10,12 +10,13 @@
 #   scripts/namecheap-dns.sh set decorum.computer FILE [EMAILTYPE]  # REPLACE all host records with FILE
 #   scripts/namecheap-dns.sh forwards decorum.computer              # list email forwards
 #   scripts/namecheap-dns.sh forward decorum.computer MAILBOX TO    # REPLACE email forwards with MAILBOX → TO
+#   MAILBOX "*" is a catch-all: every address of the domain (tested 2026-12-08).
 #
 # FILE has one record per line: TYPE HOST TTL VALUE, e.g. "A @ 1800 185.199.108.153". VALUE is the rest of
 # the line, so a TXT value may contain spaces.
 # Namecheap's setHosts replaces every record of the domain, so FILE must hold the full set.
 # EMAILTYPE: FWD = Namecheap free email forwarding (Namecheap then adds its own MX records), MX = the MX
-# records in FILE, NONE = no mail. Pass it explicitly when mail matters.
+# records in FILE, NONE = no mail. Changes reach dns1.registrar-servers.com in about 1 minute. Pass it explicitly when mail matters.
 set -euo pipefail
 
 env_file=${NAMECHEAP_ENV:-$HOME/.config/namecheap/env}
