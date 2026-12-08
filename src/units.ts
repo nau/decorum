@@ -44,26 +44,15 @@ export const unitLabel = (sys: UnitSystem, q: Quantity): string => LABEL[sys][q]
 export const stopDepth = (sys: UnitSystem, metres: number): number =>
   sys === 'imperial' ? Math.round(metres / M_PER_FT / 10) * 10 : metres
 
-/** IANA time zones of the United States (states only). Prefixes cover America/Indiana/…, Kentucky/…, North_Dakota/…. */
-const US_ZONES = [
-  'America/New_York', 'America/Detroit', 'America/Chicago', 'America/Menominee', 'America/Denver', 'America/Boise',
-  'America/Phoenix', 'America/Los_Angeles', 'America/Anchorage', 'America/Juneau', 'America/Sitka',
-  'America/Metlakatla', 'America/Yakutat', 'America/Nome', 'America/Adak', 'Pacific/Honolulu',
-  'America/Indiana/', 'America/Kentucky/', 'America/North_Dakota/',
-]
-
 /**
- * Unit system for a first visit, from the browser language and time zone. Imperial needs both: an explicit
- * US region in the language AND a US time zone. The language alone is a weak signal: "en-US" is the default
- * language of many browsers outside the US ("en-US" in Europe/Kyiv → metric). A bare "en" has no region and
- * must not be maximised to "en-US".
+ * Unit system for a first visit, from the browser language. Imperial needs an explicit US region ("en-US",
+ * "es-US"). A bare "en" has no region and must not be maximised to "en-US".
  */
-export function defaultUnits(locale: string | undefined, timeZone: string | undefined): UnitSystem {
-  if (!locale || !timeZone) return 'metric'
+export function defaultUnits(locale: string | undefined): UnitSystem {
+  if (!locale) return 'metric'
   try {
-    if (new Intl.Locale(locale).region !== 'US') return 'metric'
+    return new Intl.Locale(locale).region === 'US' ? 'imperial' : 'metric'
   } catch {
     return 'metric'
   }
-  return US_ZONES.some((z) => (z.endsWith('/') ? timeZone.startsWith(z) : timeZone === z)) ? 'imperial' : 'metric'
 }

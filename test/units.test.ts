@@ -33,21 +33,17 @@ describe('unit conversion', () => {
 })
 
 describe('default units on a first visit', () => {
-  it('gives imperial only for a US language region in a US time zone', () => {
-    expect(defaultUnits('en-US', 'America/New_York')).toBe('imperial')
-    expect(defaultUnits('es-US', 'America/Los_Angeles')).toBe('imperial')
-    expect(defaultUnits('en-US', 'America/Indiana/Knox')).toBe('imperial')
-    expect(defaultUnits('en-US', 'Pacific/Honolulu')).toBe('imperial')
+  it('gives imperial for a language with the US region', () => {
+    expect(defaultUnits('en-US')).toBe('imperial')
+    expect(defaultUnits('es-US')).toBe('imperial')
   })
 
-  it('gives metric when the language or the time zone is not of the US', () => {
-    // "en-US" is the default language of many browsers outside the US.
-    expect(defaultUnits('en-US', 'Europe/Kyiv')).toBe('metric')
-    expect(defaultUnits('en-US', 'America/Toronto')).toBe('metric')
-    expect(defaultUnits('en', 'America/New_York')).toBe('metric')
-    expect(defaultUnits('en-GB', 'America/New_York')).toBe('metric')
-    expect(defaultUnits('uk-UA', 'Europe/Kyiv')).toBe('metric')
-    expect(defaultUnits(undefined, undefined)).toBe('metric')
-    expect(defaultUnits('not a locale', 'America/New_York')).toBe('metric')
+  it('gives metric for every other language, and for a language with no region', () => {
+    expect(defaultUnits('en')).toBe('metric')
+    expect(defaultUnits('en-GB')).toBe('metric')
+    expect(defaultUnits('en-CA')).toBe('metric')
+    expect(defaultUnits('uk-UA')).toBe('metric')
+    expect(defaultUnits(undefined)).toBe('metric')
+    expect(defaultUnits('not a locale')).toBe('metric')
   })
 })

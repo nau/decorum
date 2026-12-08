@@ -77,7 +77,7 @@ function loadSaved(): State {
     const raw = localStorage.getItem(STORAGE_KEY)
     if (!raw) {
       firstVisit = true
-      base.units = defaultUnits(navigator.language, Intl.DateTimeFormat().resolvedOptions().timeZone)
+      base.units = defaultUnits(navigator.language)
       return base
     }
     const saved = JSON.parse(raw) as Partial<State>
