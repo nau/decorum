@@ -1,5 +1,5 @@
 {
-  "name": "gas-envelope",
+  "name": "decorum",
   "version": "0.1.0",
   "private": true,
   "description": "Gas-constrained decompression envelope planner (ZHL-16C + GF) for sidemount/stage cylinders",

@@ -33,7 +33,7 @@ interface State {
   planBT: number | null
 }
 
-const STORAGE_KEY = 'gas-envelope-v1'
+const STORAGE_KEY = 'decorum-v1'
 
 const DEFAULT_STATE: State = {
   cylinders: [

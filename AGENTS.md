@@ -1,4 +1,4 @@
-# Gas Envelope — notes for coding agents
+# Decorum — notes for coding agents
 
 - TypeScript, strict. No runtime dependencies: the deliverable is one self-contained `dist/index.html`.
 - Dev env: nix flake + nix-direnv (`direnv allow` once). Pinned nixpkgs matches ~/projects/lantr/vela.

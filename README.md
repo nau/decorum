@@ -1,4 +1,4 @@
-# Gas Envelope
+# Decorum
 
 Gas-constrained decompression envelope planner for sidemount / stage diving.
 
