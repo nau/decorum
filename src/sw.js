@@ -37,6 +37,7 @@ self.addEventListener('fetch', (event) => {
 
   if (url.origin !== self.location.origin) return
   // App files: cache-first. A new deploy installs a new worker with a new cache; the page reloads once on update.
+  // This also applies to `npm run dev` on localhost: after a rebuild, the first load still shows the old build.
   event.respondWith(
     caches.match(req, { ignoreSearch: true }).then((hit) => {
       if (hit) return hit
