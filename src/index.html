@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gas Envelope</title>
+<meta name="claude:search" content="Interactive decompression gas planner for sidemount and stage cylinders. Four drawn cylinders are adjusted by swiping (oxygen percent, cylinder size) and tapping to switch them on or off; the page computes the longest bottom time that survives lost deco gas and lost back gas with a pressure reserve. Shows turn pressure, TTS, a margin-versus-bottom-time chart, the deco schedule and wet notes text. Bühlmann ZHL-16C gradient factor dive planner.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+/* VOICE work tool, read on a boat deck in sun and on a laptop the night before
+   IDEA a cylinder rack and a wet-notes slate: the gear itself is the control
+   PICTURE four cylinders with mix bands and a pressure gauge strip (fill, turn, end, reserve)
+   COLOUR deep-sea ground in both themes, white ink, buoy orange for limits, nitrox green/yellow, signal green for OK
+   TYPE Barlow Condensed for figures, Barlow for text
+   LAYOUT phone: result bar, rack, chart, settings, plan. Laptop: result + rack left, settings right, plan below */
+:root{color-scheme:dark;--bg:#062435;--panel:#0b3247;--line:#1d4a61;--ink:#eaf6fb;--mute:#93b6c6;--buoy:#ff7a2e;--ok:#39d98a;--nx:#2bb673;--cond:"Barlow Condensed","Arial Narrow",sans-serif}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:var(--cond);font-weight:700;letter-spacing:-.01em;line-height:1.05;margin:0}
+button{font:inherit;color:inherit}
+button:focus-visible,input:focus-visible,.cy:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(16px,4vw)}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:linear-gradient(180deg,#0a3a52,var(--bg));padding:20px 0 8px}
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.head h1{font-size:clamp(30px,5vw,44px)}
+.head p{margin:0;color:var(--mute)}
+.ghost{background:none;border:1px solid var(--line);border-radius:10px;padding:8px 14px;min-height:44px;cursor:pointer;color:var(--mute)}
+.result{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 28px;align-items:end;margin-top:14px;padding:16px 0 18px;border-bottom:1px solid var(--line)}
+.bt{display:flex;align-items:baseline;gap:8px}
+.bt #bt-big{font:700 clamp(72px,14vw,120px)/.9 var(--cond);color:var(--ok);font-variant-numeric:tabular-nums}
+.bt span{font:600 22px var(--cond);color:var(--mute)}
+.bt-cap{font-size:14px;color:var(--mute)}
+#facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 18px;margin:0}
+#facts dt{font-size:13px;color:var(--mute)}
+#facts dd{margin:0;font:600 30px/1.1 var(--cond);white-space:nowrap}
+#facts dd small{font-size:16px;color:var(--mute);font-weight:500}
+#facts .wide{grid-column:1/-1}
+#facts .txt{font:500 16px/1.35 Barlow,sans-serif;white-space:normal}
+.err{color:var(--buoy);margin:0;font-weight:600}
+#mini{display:none}
+@media(max-width:900px){#mini{display:block;position:sticky;top:0;z-index:5;background:#041a27;border-bottom:1px solid var(--line);padding:8px max(16px,4vw);font-size:15px;color:var(--mute)}#mini b{color:var(--ok);font:700 20px var(--cond)}}
+@media(max-width:600px){.result{grid-template-columns:minmax(0,1fr)}#facts{grid-template-columns:repeat(2,minmax(0,1fr))}#facts dd{font-size:26px}}
+</style>
+<header class="top">
+  <div class="wrap">
+    <div class="head">
+      <h1>Gas Envelope</h1>
+      <button type="button" class="ghost" id="reset">Reset</button>
+    </div>
+    <div class="result" aria-live="polite">
+      <div>
+        <div class="bt"><b id="bt-big">—</b><span>min</span></div>
+        <div class="bt-cap">max bottom time · <span id="bt-sub"></span></div>
+      </div>
+      <dl id="facts"></dl>
+    </div>
+  </div>
+</header>
+<div id="mini" aria-hidden="true"></div>
+
+<style>
+.main{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;padding-top:22px;padding-bottom:12px}
+@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
+.panel h2{font-size:26px;margin-bottom:4px}
+.hint{color:var(--mute);font-size:14px;margin:0 0 10px}
+#rack{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.slot{display:flex;flex-direction:column;align-items:center;gap:6px}
+.cy{width:100%;max-width:130px;aspect-ratio:100/310;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;border-radius:14px;transition:opacity .15s,transform .15s}
+.cy svg{width:100%;height:100%;display:block}
+.cy.grab{cursor:grabbing;transform:scale(1.04)}
+.cy.off{opacity:.32;filter:grayscale(.6)}
+.cy-mix{font:700 26px var(--cond)}
+.cy-type{font:600 15px var(--cond);fill:#0b2230}
+.cap{text-align:center;font-size:13px;line-height:1.3;min-height:2.6em}
+.cap b{display:block;font-weight:600;font-size:14px}
+.cap span{color:var(--mute)}
+.fill{display:flex;align-items:center;gap:4px;font-size:13px;color:var(--mute)}
+.fill input{width:4.2em;font:600 16px var(--cond);text-align:center;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 2px;min-height:40px}
+.gauge-key{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mute);margin-top:10px}
+.gauge-key i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}
+#warn p{margin:8px 0 0;color:#f5d33f;font-size:14px}
+</style>
+<main class="wrap main">
+  <section class="panel">
+    <h2>Cylinders</h2>
+    <p class="hint">Swipe ↕ to change O₂ % · swipe ↔ to change cylinder type · tap to switch on/off. Role (bottom/deco) follows from ppO₂ at depth.</p>
+    <div id="rack"></div>
+    <div class="gauge-key">
+      <span><i style="background:#dff3fb"></i>fill</span>
+      <span><i style="background:#062435;outline:1px solid #93b6c6"></i>turn</span>
+      <span><i style="background:var(--ok)"></i>at surface</span>
+      <span><i style="background:var(--buoy)"></i>reserve</span>
+    </div>
+    <div id="warn"></div>
+
+<style>
+.chart-box{margin-top:26px}
+.fig{position:relative;height:260px;background:var(--panel);border-radius:14px;margin-top:8px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.tick{font:500 13px var(--cond);fill:var(--mute)}
+.lbl{font:600 14px var(--cond);paint-order:stroke;stroke:var(--panel);stroke-width:4px}
+#legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--mute);margin-top:8px}
+#legend i{display:inline-block;width:16px;height:3px;margin-right:6px;vertical-align:middle;border-radius:2px}
+</style>
+    <div class="chart-box">
+      <h2>Gas margin vs bottom time</h2>
+      <p class="hint">Worst pressure left above reserve in each scenario family, bar. Below zero the reserve is broken.</p>
+      <div class="fig"><svg id="chart" role="img" aria-label="Gas margin versus bottom time chart"></svg></div>
+      <div id="legend"></div>
+    </div>
+  </section>
+
+<style>
+#params{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media(max-width:600px){.step{grid-template-columns:40px minmax(0,1fr) 40px}.step output{font-size:19px}}
+@media(max-width:330px){#params{grid-template-columns:minmax(0,1fr)}}
+.param{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 10px;display:flex;flex-direction:column;gap:6px}
+.pl{font-size:14px;color:var(--mute);line-height:1.25}
+.pl small{display:block;font-size:13px}
+.step{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center}
+.step button,.seg button{min-height:44px;border:0;background:#123f57;border-radius:10px;font-size:22px;cursor:pointer}
+.step button:active,.seg button:active{background:#1b5674}
+.step output{text-align:center;font:600 22px var(--cond);white-space:nowrap}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.seg button{font:600 18px var(--cond);color:var(--mute)}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.tog{width:64px;height:36px;border-radius:18px;border:0;background:#123f57;position:relative;cursor:pointer;margin:4px 0}
+.tog::after{content:"";position:absolute;top:4px;left:4px;width:28px;height:28px;border-radius:50%;background:var(--mute);transition:transform .15s}
+.tog.on{background:var(--buoy)}.tog.on::after{transform:translateX(28px);background:#fff}
+</style>
+  <section class="panel">
+    <h2>Settings</h2>
+    <p class="hint">RMV is surface consumption. On a lost back-gas cylinder: “problem solving” at depth on the stressed RMV, then the ascent.</p>
+    <div id="params"></div>
+  </section>
+</main>
+
+<style>
+.plan{padding-top:10px;padding-bottom:40px}
+.plan-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:28px;margin-top:14px}
+@media(max-width:900px){.plan-grid{grid-template-columns:minmax(0,1fr)}}
+.bt-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:10px}
+.bt-row input{flex:1 1 220px;accent-color:var(--ok);height:44px}
+#bt-out{font:600 24px var(--cond);white-space:nowrap}
+.kv{display:flex;flex-wrap:wrap;gap:4px 16px;color:var(--mute);font-size:14px;margin-bottom:8px}
+.kv b{color:var(--ink);font:600 20px var(--cond)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{font-weight:500;color:var(--mute);text-align:left;font-size:13px;border-bottom:1px solid var(--line);padding:6px 8px}
+td{padding:7px 8px;border-bottom:1px solid var(--line)}
+.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.ok{color:var(--ok);font-weight:600}td.bad{color:var(--buoy);font-weight:600}td.lost{color:var(--mute)}
+tr.fail td:first-child{color:var(--buoy)}
+.slate{background:#e9eef0;color:#0b1f2a;border-radius:12px;padding:14px 16px;margin-top:22px}
+.slate-h{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.slate h3{margin:0;font:700 22px var(--cond)}
+.slate button{background:#0b1f2a;color:#e9eef0;border:0;border-radius:10px;padding:8px 14px;min-height:44px;cursor:pointer}
+#notes{white-space:pre-wrap;overflow-wrap:anywhere;font:500 15px/1.5 var(--cond);margin:10px 0 0}
+.fine{color:var(--mute);font-size:13px;margin-top:22px;max-width:75ch}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}}
+</style>
+<section class="wrap plan">
+  <h2 style="font-size:30px">Plan for a chosen bottom time</h2>
+  <div class="bt-row">
+    <label for="bt" class="pl">BT</label>
+    <input type="range" id="bt" min="3" max="60" step="1">
+    <output id="bt-out"></output>
+    <button type="button" class="ghost" id="bt-follow" hidden>Back to max</button>
+  </div>
+  <div class="plan-grid">
+    <div><h2 style="font-size:22px;margin-bottom:6px">Normal deco</h2><div id="schedule"></div></div>
+    <div><h2 style="font-size:22px;margin-bottom:6px">Scenarios: pressure at surface, bar</h2><div id="scenarios"></div></div>
+  </div>
+  <div class="slate">
+    <div class="slate-h"><h3>Wet notes</h3><button type="button" id="copy">Copy</button></div>
+    <pre id="notes"></pre>
+  </div>
+  <p class="fine">Model: Bühlmann ZHL-16C + GF, nitrogen only (air/nitrox), ideal gas (above ~230 bar the real volume is lower), water 1030 kg/m³. Bottom time includes the descent; back-gas cylinders are breathed evenly. Gas switch at the first stop not deeper than the MOD. Lost deco gas is assumed from the start of the ascent, a lost back-gas cylinder at the end of the bottom phase. This is a gas-plan check, not a replacement for a certified planner and training.</p>
+</section>
+
+<script>
+/*__APP__*/
+</script>
+</body>
+</html>
