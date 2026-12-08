@@ -33,6 +33,13 @@ describe('plan link', () => {
     expect(got.cylinders[0]).toEqual(plan.cylinders[0])
   })
 
+  it('keeps a fill pressure with decimals, as an imperial fill gives', () => {
+    // 2900 psi = 199.95 bar. The cylinder fields are separated by dots too.
+    const imperial: SharedPlan = { ...plan, cylinders: plan.cylinders.map((c) => ({ ...c, pressure: 199.95 })) }
+    expect(encodePlan(imperial)).toContain('c1=al80.21.199.95.1')
+    expect(decodePlan(encodePlan(imperial), plan)).toEqual(imperial)
+  })
+
   it('returns null when the hash holds no plan', () => {
     expect(decodePlan('', plan)).toBeNull()
     expect(decodePlan('#', plan)).toBeNull()

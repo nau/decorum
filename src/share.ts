@@ -39,9 +39,12 @@ export function decodePlan(hash: string, base: SharedPlan): SharedPlan | null {
   if (settings.lastStop !== 3 && settings.lastStop !== 6) settings.lastStop = base.settings.lastStop
 
   const cylinders = base.cylinders.map((def, i) => {
+    // The pressure can hold a decimal point (2900 psi is 199.95 bar), so it is every part between O2 and active.
     const parts = (q.get(`c${i + 1}`) ?? '').split('.')
-    if (parts.length !== 4) return { ...def }
-    const [typeId, o2, pressure, active] = parts
+    if (parts.length !== 4 && parts.length !== 5) return { ...def }
+    const [typeId, o2] = parts
+    const active = parts[parts.length - 1]
+    const pressure = parts.slice(2, -1).join('.')
     const nums = [Number(o2), Number(pressure)]
     if (!typeId || nums.some((n) => !Number.isFinite(n)) || (active !== '0' && active !== '1')) return { ...def }
     return { typeId, o2: nums[0], pressure: nums[1], active: active === '1' }

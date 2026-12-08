@@ -429,7 +429,7 @@ function analyse(cyls: Cylinder[], s: Settings): { errors: string[]; warnings: s
   const backs = bottom.filter(Boolean).length
 
   if (!cyls.some((c) => c.active)) errors.push('No active cylinders: tap a cylinder to switch it on.')
-  else if (backs === 0) errors.push(`No active mix is breathable at ${s.depth} m with ppO₂ ${s.ppO2Bottom}.`)
+  else if (backs === 0) errors.push(`No active mix is breathable at the planned depth with ppO₂ ${s.ppO2Bottom}.`)
   if (s.gfLow > s.gfHigh) errors.push('GF Low is higher than GF High.')
   if (backs === 1) warnings.push('Single bottom-gas cylinder: its loss is not modelled (no redundancy).')
 
