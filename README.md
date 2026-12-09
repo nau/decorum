@@ -61,8 +61,9 @@ With only one bottom-gas cylinder there is no redundancy. Decorum shows a warnin
 2. **Tissue model.** Bühlmann ZHL-16C for nitrogen: 16 compartments, compartment 1b, standard a/b coefficients. The
    Schreiner equation integrates each descent, ascent and stop. Water vapour 0.0627 bar, surface pressure
    1.01325 bar, salt water 1030 kg/m³.
-3. **Gradient factors.** The ascent to the first stop uses GF Low. From the first stop, the GF goes linearly from
-   GF Low at the first stop to GF High at the surface (Erik Baker's rule). Stops are on a 3 m grid, in whole minutes.
+3. **Gradient factors.** GF Low applies at the GF Low ceiling at the start of the ascent, and not shallower than
+   1 bar below the surface (about 10 m). For each compartment the limit goes in a straight line from GF Low at
+   that depth to GF High at the surface. This is the rule of Subsurface. Stops are on a 3 m grid, in whole minutes.
    The diver leaves a stop when the next stop, or the surface, is within the GF ceiling.
 4. **Gas switches.** At each depth the diver breathes the richest available mix that is allowed there. A mix is
    allowed from its switch depth: its MOD at the deco ppO₂ limit, rounded down to the 3 m grid with a 0.3 m
@@ -84,24 +85,25 @@ With only one bottom-gas cylinder there is no redundancy. Decorum shows a warnin
 - Decorum was compared with Subsurface 6.0.5504 on 185,328 dives: 30–70 m, bottom time 10–60 min, GF Low 35–60,
   GF High 70–95, air with one deco gas (O₂ 22–100 %) or none, last stop 3 m and 6 m.
 
-One difference is known. Decorum uses Baker's GF rule with GF Low at the first stop. Subsurface puts GF Low at the
-deepest ceiling of the dive. The Decorum plan is usually a little shorter, and more so with a low GF Low:
+Decorum uses the GF rule of Subsurface, so the two plans are close. Decorum makes each stop a whole number of
+minutes, so its plan is usually a little longer:
 
 | Subsurface runtime | Decorum − Subsurface, median | 90 % of the dives | Within 1 min | Within 3 min |
 |---|---|---|---|---|
-| under 60 min | 0.0 min | −1.5 … +1.0 min | 89 % | 100 % |
-| 60–120 min | −1.0 min | −4.2 … +0.6 min | 50 % | 87 % |
-| 120–240 min | −3.3 min | −10.2 … +0.2 min | 19 % | 46 % |
-| 240 min and more | −8.6 min | −25.9 … 0.0 min | 5 % | 16 % |
+| under 60 min | 0.0 min | −0.8 … +0.8 min | 98 % | 100 % |
+| 60–120 min | +0.2 min | −0.7 … +1.2 min | 89 % | 100 % |
+| 120–240 min | +0.8 min | −0.5 … +2.2 min | 67 % | 99 % |
+| 240 min and more | +2.3 min | +0.1 … +12.5 min | 20 % | 61 % |
 
-The table is for the usual gases: no deco gas, EAN50, EAN80 or oxygen (28,203 dives). With all mixes of the grid
-the agreement is closer. With GF Low equal to GF High the two planners agree within 1 min in more than 90 % of the
-dives under 2 hours, so the GF Low rule is the cause of the difference.
+The table is for the usual gases: no deco gas, EAN50, EAN80 or oxygen (28,188 dives). The dives of 4 hours and
+more are air dives with hours at the last stop.
 
-The first stop of Decorum is at the same depth as in Subsurface in 77 % of the dives, and deeper in 23 %.
-On eight dives entered in the Deco Planner of a Shearwater Perdix, Decorum is 0.5–3 min shorter than the Perdix
-(mean 1.5 min) and Subsurface is 1.2 min away on average. The run times do not decide the GF rule; the record is
-open (DECISIONS.md, ADR 2).
+The first stop of Decorum is at the same depth as in Subsurface in 99 % of the dives. Where it is shallower (1 %),
+the first stop of Subsurface is shorter than 1 min.
+
+On eight dives entered in the Deco Planner of a Shearwater Perdix, Decorum is within 2 min of the Perdix: 1 min
+shorter on average. Until 2026-12-09 Decorum used Baker's rule with GF Low at the first stop.
+[DECISIONS.md](DECISIONS.md), ADR 2, has both measurements and the reason for the change.
 
 ## Limits
 

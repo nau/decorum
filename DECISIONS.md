@@ -6,7 +6,7 @@ its consequences. Add a new record for a new decision; do not rewrite an accepte
 | # | Decision | Status |
 |---|---|---|
 | 1 | [Subsurface is the reference planner](#adr-1-subsurface-is-the-reference-planner) | Accepted, 2026-12-09 |
-| 2 | [Gradient factor rule: Baker, GF Low at the first stop](#adr-2-gradient-factor-rule) | Open, 2026-12-09 |
+| 2 | [Gradient factor rule: the rule of Subsurface, GF Low at the deepest ceiling](#adr-2-gradient-factor-rule) | Accepted, 2026-12-09 |
 | 3 | [Tests of the deco model: a sample of the grid and property tests](#adr-3-tests-of-the-deco-model) | Accepted, 2026-12-09 |
 
 ---
@@ -97,9 +97,8 @@ where GF Low applies, how stops are rounded, how the ascent between stops is cou
 
 ## ADR 2: Gradient factor rule
 
-**Status:** open, 2026-12-09. The run times of a Shearwater Perdix are measured and do not decide the rule.
-The stop list of dive 2 leans to Subsurface but is inside the rounding. Decorum keeps the rule below until
-the decision is made.
+**Status:** accepted, 2026-12-09. Decorum uses the rule of Subsurface. Before this decision it used the rule of
+Baker's articles; the measurements with that rule are kept below.
 
 ### Context
 
@@ -108,17 +107,17 @@ surface, a straight line between them. The articles do not fix every detail, so 
 
 | Code | Where GF Low applies |
 |---|---|
-| Decorum | At the first stop on the 3 m grid. One line for all compartments. Before the first stop, each 3 m step is checked with GF Low. |
+| Decorum until 2026-12-09 | At the first stop on the 3 m grid. One line for all compartments. Before the first stop, each 3 m step is checked with GF Low. |
 | OSTC4 firmware | At the first stop of the plan. |
 | hwOS firmware | At the deepest stop found so far; the anchor moves when a deeper stop appears. |
 | Subsurface | At the deepest ceiling of the dive. The tolerated pressure is interpolated for each compartment. |
 | GasPlanner | The Subsurface rule. |
 
-The rule of Decorum is the rule of Baker's articles, and OSTC4 does the same.
+The first rule of Decorum was the rule of Baker's articles, and OSTC4 does the same.
 
-### Measurement
+### Measurement with the Baker rule
 
-Decorum against Subsurface 6.0.5504 on 185,328 dives (`scripts/oracle/grid.ts`), 2026-12-09:
+Decorum with the Baker rule against Subsurface 6.0.5504 on 185,328 dives (`scripts/oracle/grid.ts`), 2026-12-09:
 
 - Depth 30–70 m by 5. Bottom time 10–60 min by 5, the descent included. GF Low 35–60 by 5. GF High 70–95 by 5.
 - Bottom gas air. Deco gas O₂ 21–40 % by 1 and 50–100 % by 10; 21 % is no deco gas. Last stop 3 m and 6 m.
@@ -188,7 +187,9 @@ What the numbers say:
 3. Decorum is usually the shorter plan. A shorter plan needs less gas, so the gas limits of Decorum are slightly
    less conservative than a plan from Subsurface.
 
-Eight dives for the manual check. The Shearwater manuals give the rates of the Deco Planner: descent 18 m/min,
+### Manual check with a Shearwater Perdix
+
+Eight dives for the manual check. The Decorum column is with the Baker rule. The Shearwater manuals give the rates of the Deco Planner: descent 18 m/min,
 ascent 10 m/min; deco gas up to ppO₂ 1.61; the last stop from the settings. The planner counts the tissue loading
 of recent dives, so the check needs a computer with clear tissues. The manuals found do not say whether the bottom
 time includes the descent; the two planners here assume that it does.
@@ -260,19 +261,98 @@ the larger part of the difference to the Perdix is at the last stop, in both pla
 
 ### Decision
 
-Not made. The two conditions set before the measurement were: keep the Baker rule if Decorum is within about
-2 min of the Perdix on the eight dives; adopt the Subsurface rule if the Perdix is clearly closer to Subsurface.
-Neither is met: dive 2 is 3 min away, and Subsurface is not clearly closer.
+**Decorum uses the rule of Subsurface** (option 2). The owner of the project decided this on 2026-12-09, after
+the Perdix check. The reasons:
 
-Decorum keeps option 1 until the Perdix stop lists of dives 2, 4 and 7 are compared with the two planners:
+1. The safer side for a gas planner. With the Baker rule Decorum was shorter than the Perdix in all 8 dives, by
+   up to 3 min. A shorter plan needs less gas.
+2. A stronger test. With the same rule, the grid of 185,328 dives is a tight test of the whole model.
+3. Fewer surprises. A diver can check a Decorum plan against Subsurface and get almost the same stops.
 
-- If the first stop and the deep stops of the Perdix are those of Decorum, keep the Baker rule.
-- If they are those of Subsurface, adopt the Subsurface rule, with the grid as the test.
+The two conditions set before the Perdix check were not met: dive 2 was 3 min from the Perdix, and Subsurface was
+not clearly closer. So the Perdix numbers did not make the decision; the three reasons did.
 
-### Consequences of the present state
+### The rule
 
-- The page and `llms-full.txt` state the measured difference to Subsurface.
-- `test/oracle.test.ts` holds the measured limits. A change of the rule must change them in the same commit.
+It is `tissue_tolerance_calc` of Subsurface (`core/deco.cpp`, commit `28ad7132`), in `src/buhlmann.ts`:
+
+1. At the start of the ascent, Decorum takes the GF Low ceiling of the tissues: the deepest ambient pressure that
+   a compartment tolerates with GF Low. This is the anchor. It is not shallower than 1.0 bar below the surface
+   (`gf_low_position_min`).
+2. For each compartment, the tolerated tissue pressure is a straight line in ambient pressure: the GF High limit
+   at the surface, the GF Low limit at the anchor. The ceiling is the deepest ceiling of the 16 compartments.
+3. The anchor stays for the whole ascent. In the check of one step, a deeper GF Low ceiling at the end of the
+   step moves the anchor for that check only. Subsurface does the same in `trial_ascent`.
+
+What Decorum does not copy:
+
+- Decorum makes each stop a whole number of minutes. In Subsurface a stop and the ascent to it take a whole
+  number of minutes together.
+- Decorum checks the ceiling at the end of each 3 m step. Subsurface checks it at each time step of the ascent.
+- With GF Low far below GF High (for example 10/85), the line of a fast compartment falls with depth: the
+  compartment tolerates less at the anchor than at the surface. Subsurface then sets no limit for that
+  compartment. Decorum keeps the line between the surface and the anchor, and uses GF Low below the anchor.
+  This does not occur in the grid: the grid results are the same with and without this case.
+
+### Measurement with the Subsurface rule
+
+The same grid and the same Subsurface results, 2026-12-09. 184,429 dives compared. For 899 dives Decorum gives no
+plan: a stop at 6 m on air, or on a mix of up to 28 %, is longer than 10 hours. The Subsurface plans of these
+dives are longer than 12 hours.
+
+Difference = Decorum runtime − Subsurface runtime, in minutes. Positive: the Decorum plan is longer.
+
+| Subsurface runtime | Dives | Median | 5 % | 95 % | Min | Max | Within 1 min | Within 3 min |
+|---|---|---|---|---|---|---|---|---|
+| under 60 min | 52,496 | 0.0 | −0.7 | +0.8 | −1.7 | +2.1 | 98 % | 100 % |
+| 60–120 min | 49,385 | +0.3 | −0.5 | +1.2 | −1.8 | +4.1 | 89 % | 100 % |
+| 120–240 min | 54,085 | +0.9 | −0.2 | +2.2 | −2.9 | +6.1 | 59 % | 99 % |
+| 240 min and more | 28,463 | +2.5 | +0.5 | +9.4 | −1.7 | +54.5 | 11 % | 59 % |
+
+The usual gases alone (no deco gas, EAN50, EAN80, oxygen; 28,188 dives). These are the numbers that the page and
+the README state:
+
+| Subsurface runtime | Dives | Median | 5 % | 95 % | Min | Max | Within 1 min | Within 3 min |
+|---|---|---|---|---|---|---|---|---|
+| under 60 min | 8,822 | 0.0 | −0.8 | +0.8 | −1.5 | +1.9 | 98 % | 100 % |
+| 60–120 min | 8,182 | +0.2 | −0.7 | +1.2 | −1.7 | +4.1 | 89 % | 100 % |
+| 120–240 min | 7,747 | +0.8 | −0.5 | +2.2 | −2.9 | +6.1 | 67 % | 99 % |
+| 240 min and more | 3,437 | +2.3 | +0.1 | +12.5 | −1.7 | +54.5 | 20 % | 61 % |
+
+- The difference no longer depends on GF Low: for the usual gases and a runtime under 2 hours, the median is
+  +0.1 min and 92–94 % of the dives are within 1 min, for each GF Low from 35 to 60.
+- The numbers are now those of the control run (GF Low = GF High). The control run itself did not change by one
+  second, so the change is in the GF Low rule alone.
+- As a share of the Subsurface ascent time: median +0.8 %; 90 % of the dives are between −2.2 % and +3.0 %.
+- First stop: the same depth in 182,615 dives (99 %), Decorum shallower in 1,811 (1 %), Decorum deeper in 3.
+  In each of the 1,811 dives the first stop of Subsurface is shorter than 1 min.
+- The largest differences (up to +54.5 min) are air dives with 9–10 hours at 6 m.
+
+The eight dives of the manual check with the new rule, runtime in minutes:
+
+| # | Decorum | Subsurface | Perdix | Decorum − Perdix |
+|---|---|---|---|---|
+| 1 | 75.0 | 75.3 | 76 | −1.0 |
+| 2 | 59.0 | 59.3 | 61 | −2.0 |
+| 3 | 45.0 | 45.3 | 47 | −2.0 |
+| 4 | 54.5 | 54.6 | 53 | +1.5 |
+| 5 | 76.5 | 76.3 | 78 | −1.5 |
+| 6 | 39.0 | 39.6 | 40 | −1.0 |
+| 7 | 59.0 | 58.6 | 59 | 0.0 |
+| 8 | 80.0 | 79.6 | 81 | −1.0 |
+
+Decorum is within 0.6 min of Subsurface in all 8 dives, and within 2 min of the Perdix. The stops of dive 2 are
+now 15:1 12:3 9:4 6:6 3:16, against 15:2 12:3 9:4 6:6 3:18 on the Perdix. The 2 min at the last stop of the
+Perdix are not explained.
+
+### Consequences
+
+- The max bottom time stays the same or gets 1 min shorter in three examples with two AL80 of air and an AL80 of
+  EAN50: 40 m GF 40/85: 25 min before and after; 45 m GF 30/70: 19 → 18 min; 50 m GF 50/80: 18 min before and after.
+- The page, the README and `llms-full.txt` state the measured difference to Subsurface.
+- `test/gf.test.ts` compares the formula with the one of Subsurface. `test/oracle.test.ts` holds the measured
+  limits. A change of the rule must change them in the same commit.
+- Decorum does not claim to agree with a Shearwater computer. The rule of the Perdix was not measured.
 
 ### References
 
@@ -281,6 +361,8 @@ Decorum keeps option 1 until the Perdix stop lists of dives 2, 4 and 7 are compa
 - E. C. Baker, "Understanding M-values", Immersed 3(3), 1998
 - Shearwater Perdix 2, Technical Modes Operating Instructions, section "Deco Planner":
   https://cdn.shopify.com/s/files/1/0838/3732/1530/files/Perdix-2_Technical_Manual_RevB.pdf
+- Subsurface, `core/deco.cpp` (`tissue_tolerance_calc`) and `core/planner.cpp` (`trial_ascent`), commit `28ad7132`:
+  https://github.com/subsurface/subsurface/blob/28ad7132d2283a3fc06872de6526bc19c077d203/core/deco.cpp
 - The references of ADR 1
 
 ---
@@ -309,7 +391,7 @@ Three layers:
    - stops are on the 3 m grid, deepest first, in whole minutes;
    - a longer bottom time, or a deeper dive, never gives a shorter runtime;
    - a higher GF High never gives a longer runtime;
-   - at each stop depth and at the surface, no compartment is above the GF line (the check of arXiv:2612.05016);
+   - at each stop depth and at the surface, no compartment is above its GF limit (the check of arXiv:2612.05016);
    - the gas taken from the cylinders is the gas that the profile uses.
 
 ### Consequences

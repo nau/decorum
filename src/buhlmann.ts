@@ -31,7 +31,7 @@ interface Compartment {
 }
 
 /** ZHL-16C nitrogen coefficients (compartment 1b, as used by every C-variant computer). */
-const ZHL16C: readonly Compartment[] = [
+export const ZHL16C: readonly Compartment[] = [
   { halfTime: 5.0, a: 1.1696, b: 0.5578 },
   { halfTime: 8.0, a: 1.0, b: 0.6514 },
   { halfTime: 12.5, a: 0.8618, b: 0.7222 },
@@ -113,6 +113,48 @@ export function toleratedPressure(t: Tissues, gf: number): number {
     if (tol > worst) worst = tol
   }
   return worst
+}
+
+/**
+ * GF Low never applies shallower than this pressure below the surface, bar (about 10 m).
+ * Subsurface: gf_low_position_min in core/deco.cpp.
+ */
+export const GF_LOW_MIN_PRESSURE = 1.0
+
+/**
+ * The ambient pressure at which GF Low applies: the GF Low ceiling of the tissues, but not shallower than
+ * GF_LOW_MIN_PRESSURE below the surface, and not shallower than `previous`. The planner takes it at the start
+ * of the ascent (Subsurface: gf_low_pressure_this_dive).
+ */
+export function gfLowPressure(t: Tissues, gfLow: number, previous = SURFACE_PRESSURE + GF_LOW_MIN_PRESSURE): number {
+  return Math.max(previous, toleratedPressure(t, gfLow))
+}
+
+/**
+ * True if the tissues tolerate the ambient pressure `p` with the GF rule of Subsurface (core/deco.cpp,
+ * tissue_tolerance_calc). For each compartment the tolerated tissue pressure is a straight line in ambient
+ * pressure: from the GF High limit at the surface to the GF Low limit at `anchor` (see gfLowPressure).
+ * gfLow and gfHigh are fractions. `eps` is the tolerance, bar.
+ *
+ * With GF Low far below GF High (for example 10/85) the line of a fast compartment falls with depth: the
+ * compartment tolerates less at the anchor than at the surface. Subsurface then sets no limit for it. Decorum
+ * keeps the line between the surface and the anchor, and uses GF Low below the anchor.
+ */
+export function withinGF(t: Tissues, p: number, gfLow: number, gfHigh: number, anchor: number, eps = 0): boolean {
+  for (let i = 0; i < t.length; i++) {
+    const { a, b } = ZHL16C[i]
+    const atSurface = SURFACE_PRESSURE + gfHigh * (a + SURFACE_PRESSURE / b - SURFACE_PRESSURE)
+    const atAnchor = anchor + gfLow * (a + anchor / b - anchor)
+    const slope = (atAnchor - atSurface) / (anchor - SURFACE_PRESSURE)
+    if (slope > 0) {
+      // The usual case, as Subsurface: the line gives the lowest ambient pressure that the compartment tolerates.
+      if (SURFACE_PRESSURE + (t[i] - atSurface) / slope > p + eps) return false
+    } else {
+      const limit = p >= anchor ? p + gfLow * (a + p / b - p) : atSurface + slope * (p - SURFACE_PRESSURE)
+      if (t[i] > limit + eps) return false
+    }
+  }
+  return true
 }
 
 /**

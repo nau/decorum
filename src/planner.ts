@@ -12,9 +12,9 @@
  *    balanced by pressure drop (sidemount alternation).
  *  - On the ascent the richest available mix is breathed from its switch depth: the MOD at the deco ppO2
  *    limit, rounded down to the 3 m grid with a 0.3 m tolerance (O2 at 6 m), then an optional switch stop.
- *  - One GF line for all compartments, with GF Low at the first stop on the 3 m grid (Baker). Subsurface puts
- *    GF Low at the deepest ceiling. Measured against Subsurface 6.0.5504 (usual deco gases): within 1 min in
- *    89 % of the dives with a runtime under 60 min; a median of 1 min shorter for 1–2 hours. See DECISIONS.md, ADR 2.
+ *  - GF rule of Subsurface: GF Low applies at the GF Low ceiling at the start of the ascent (at least 1 bar
+ *    below the surface). For each compartment the limit is a straight line from there to GF High at the
+ *    surface. Stops are on the 3 m grid in whole minutes. See DECISIONS.md, ADR 2.
  *  - Lost deco gas: the cylinder is unavailable for the whole ascent (planning assumption).
  *  - Lost bottom-gas cylinder: lost at the worst moment – at the end of the bottom phase – followed by a
  *    problem-solving period at depth on the stress RMV; its contents are gone.
@@ -23,11 +23,13 @@
 import {
   currentGF,
   depthToPressure,
+  gfLowPressure,
   loadSegment,
+  pressureToDepth,
   switchDepth,
   SURFACE_PRESSURE,
   surfaceTissues,
-  toleratedPressure,
+  withinGF,
   type Tissues,
 } from './buhlmann'
 
@@ -155,6 +157,8 @@ export interface ScenarioResult {
   cns: number
   otu: number
   firstStop: number
+  /** Depth at which GF Low applies, m: the GF Low ceiling at the start of the ascent, at least 1 bar below the surface. */
+  gfLowDepth: number
   /** SurfGF on arrival at the surface, %. */
   surfaceGF: number
   /** Depth over runtime, from the surface back to the surface. Consecutive points are joined by straight lines. */
@@ -329,9 +333,10 @@ function nextDepth(depth: number, lastStop: number): number {
 interface AscentOutcome {
   stops: Stop[]
   firstStop: number
+  gfLowDepth: number
 }
 
-/** Ascend from the current depth to the surface following Bühlmann + GF (Baker's slope). */
+/** Ascend from the current depth to the surface following Bühlmann + GF (the rule of Subsurface, see buhlmann.ts). */
 function ascend(dive: Dive, s: Settings, bottomMix: number): AscentOutcome {
   const gfLow = s.gfLow / 100
   const gfHigh = s.gfHigh / 100
@@ -339,8 +344,8 @@ function ascend(dive: Dive, s: Settings, bottomMix: number): AscentOutcome {
   const stops: Stop[] = []
   let mix = bestMix(dive, dive.depth, s, bottomMix)
 
-  // GF line: gfLow at the first stop, gfHigh at the surface.
-  const gfAt = (d: number): number => (firstStop === null || firstStop <= 0 ? gfLow : gfHigh + ((gfLow - gfHigh) * d) / firstStop)
+  // GF Low applies at the GF Low ceiling at the start of the ascent. It stays there for the whole ascent.
+  const anchor = gfLowPressure(dive.tissues, gfLow)
 
   const addStopMinute = (switchOnly: boolean): void => {
     const last = stops[stops.length - 1]
@@ -356,13 +361,12 @@ function ascend(dive: Dive, s: Settings, bottomMix: number): AscentOutcome {
 
   while (dive.depth > EPS) {
     const target = nextDepth(dive.depth, s.lastStop)
-    // Before the first stop the ceiling is judged with GF low; a direct surfacing is always judged with GF high.
-    const gf = target === 0 ? gfHigh : firstStop === null ? gfLow : gfAt(target)
     const fast = firstStop === null && target >= s.lastStop
     const minutes = (dive.depth - target) / (fast ? s.ascentRate : s.stopAscentRate)
 
     const trial = loadSegment(dive.tissues, dive.depth, target, minutes, 1 - mix)
-    if (toleratedPressure(trial, gf) <= depthToPressure(target) + EPS) {
+    // As in Subsurface, a deeper GF Low ceiling on the way up moves the anchor for this check only.
+    if (withinGF(trial, depthToPressure(target), gfLow, gfHigh, gfLowPressure(trial, gfLow, anchor), EPS)) {
       dive.breathe(target, minutes, mix, dive.group(mix), s.rmvDeco)
       if (target > 0) {
         const better = bestMix(dive, target, s, bottomMix)
@@ -382,7 +386,7 @@ function ascend(dive: Dive, s: Settings, bottomMix: number): AscentOutcome {
     addStopMinute(false)
   }
 
-  return { stops, firstStop: firstStop ?? 0 }
+  return { stops, firstStop: firstStop ?? 0, gfLowDepth: pressureToDepth(anchor) }
 }
 
 // ───────────────────────────── Scenarios ─────────────────────────────
@@ -443,7 +447,7 @@ function runScenario(cyls: Cylinder[], bottom: boolean[], s: Settings, bt: numbe
     dive.breathe(s.depth, s.stressMinutes, ascentMix, remaining, s.rmvStress)
   }
 
-  const { stops, firstStop } = ascend(dive, s, ascentMix)
+  const { stops, firstStop, gfLowDepth } = ascend(dive, s, ascentMix)
 
   let margin = Infinity
   let limitingCylinder = -1
@@ -471,6 +475,7 @@ function runScenario(cyls: Cylinder[], bottom: boolean[], s: Settings, bt: numbe
     cns: dive.cns,
     otu: dive.otu,
     firstStop,
+    gfLowDepth,
     surfaceGF: currentGF(dive.tissues, depthToPressure(0)),
     profile: dive.profile,
     samples: dive.samples,

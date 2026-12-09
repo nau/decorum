@@ -4,10 +4,10 @@
  * depth 30–70 m, bottom time 10–60 min, GF Low 35–60, GF High 70–95, air with one optional deco gas.
  *
  * The dives are random with a fixed seed, so a failure names a dive that fails again on the next run.
- * The GF line check follows the audit in arXiv:2612.05016, which tests four planners against their own GF line.
+ * The GF limit check follows the audit in arXiv:2612.05016, which tests four planners against their own GF line.
  */
 import { describe, expect, it } from 'vitest'
-import { SURFACE_PRESSURE, depthToPressure } from '../src/buhlmann'
+import { SURFACE_PRESSURE, ZHL16C, depthToPressure } from '../src/buhlmann'
 import { cylinderType, planNormal, type Cylinder, type ScenarioResult, type Settings } from '../src/planner'
 
 /** mulberry32: a small seeded generator, enough for test dives. */
@@ -79,7 +79,7 @@ const dives = (seed: number, n: number): Dive[] => {
 describe('properties of the normal plan', () => {
   it('gives a plan for every dive, except where a 6 m stop on air is longer than 10 hours', () => {
     // On air at 6 m the slow compartments lose nitrogen very slowly, or not at all with a low GF High.
-    // The model stops at 10 hours and gives no plan (825 of the 185,328 dives of the grid, all with last stop 6 m).
+    // The model stops at 10 hours and gives no plan (899 of the 185,328 dives of the grid, all with last stop 6 m).
     const failed = dives(1, 600).filter((d) => plan(d) === null)
     for (const d of failed) {
       expect(d.lastStop, name(d)).toBe(6)
@@ -131,19 +131,34 @@ describe('properties of the normal plan', () => {
     }
   })
 
-  it('keeps its own GF line: at each stop depth and at the surface no compartment is above the line', () => {
+  it('keeps its own GF limit: at each stop depth and at the surface no compartment is above its line', () => {
     let checked = 0
     for (const d of dives(6, 300)) {
       const r = plan(d, true)
       if (!r) continue
-      // GF Low down to the first stop, then a straight line to GF High at the surface (Baker).
-      const line = (depth: number): number =>
-        r.firstStop > 0 && depth < r.firstStop ? d.gfHigh + ((d.gfLow - d.gfHigh) * depth) / r.firstStop : d.gfLow
+      // The limit of a compartment is a straight line in tissue pressure: GF High at the surface, GF Low at the
+      // depth that the plan reports (gfLowDepth). As a gradient factor at ambient pressure p this is
+      // (limit − p) / (M-value − p). GF99 is the highest gradient factor of all compartments, so it cannot be
+      // above the highest of these limits.
+      const anchor = depthToPressure(r.gfLowDepth)
+      const limit = (depth: number): number => {
+        const p = depthToPressure(depth)
+        let worst = 0
+        for (const { a, b } of ZHL16C) {
+          const m = (x: number, gf: number): number => x + (gf / 100) * (a + x / b - x)
+          const atSurface = m(SURFACE_PRESSURE, d.gfHigh)
+          const line = atSurface + ((m(anchor, d.gfLow) - atSurface) * (p - SURFACE_PRESSURE)) / (anchor - SURFACE_PRESSURE)
+          worst = Math.max(worst, (100 * (line - p)) / (a + p / b - p))
+        }
+        return worst
+      }
+      expect(r.gfLowDepth, name(d)).toBeGreaterThanOrEqual(1.0 / 0.10101 - 1e-9)
       for (const s of r.samples) {
         if (s.runtime < d.bt || s.depth === 0) continue
         const onGrid = Math.abs(s.depth / 3 - Math.round(s.depth / 3)) < 1e-9
         if (!onGrid || s.depth < d.lastStop) continue
-        expect(s.gf99, `${name(d)} at ${s.depth} m, runtime ${s.runtime}`).toBeLessThanOrEqual(line(s.depth) + 0.01)
+        expect(s.gf99, `${name(d)} at ${s.depth} m, runtime ${s.runtime}`).toBeLessThanOrEqual(limit(s.depth) + 0.01)
+        expect(s.gf99, `${name(d)} at ${s.depth} m, runtime ${s.runtime}`).toBeLessThanOrEqual(d.gfHigh + 0.01)
         checked++
       }
       expect(r.surfaceGF, name(d)).toBeLessThanOrEqual(d.gfHigh + 0.01)
