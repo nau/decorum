@@ -277,10 +277,17 @@ button:focus-visible,input:focus-visible,.cy:focus-visible{outline:3px solid var
 .hint{color:var(--mute);font-size:14px;margin:0 0 10px}
 #rack{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .slot{display:flex;flex-direction:column;align-items:center;gap:6px}
-.cy{width:100%;max-width:130px;aspect-ratio:100/310;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;border-radius:14px;transition:opacity .15s,transform .15s}
+.cyw{position:relative;width:100%;max-width:130px}
+.cy{width:100%;aspect-ratio:100/310;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;border-radius:14px;transition:opacity .15s,transform .15s}
 .cy svg{width:100%;height:100%;display:block}
 .cy.grab{cursor:grabbing;transform:scale(1.04)}
 .cy.off{opacity:.32;filter:grayscale(.6)}
+/* Type arrows: in the free margin beside the cylinder body. The button is wider than the margin, for a finger. */
+.ty{position:absolute;top:48%;height:44%;width:22px;padding:0;border:0;background:none;color:var(--mute);font:600 24px/1 var(--cond);cursor:pointer;border-radius:8px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.ty.prev{left:calc(8% - 11px)}
+.ty.next{right:calc(8% - 11px)}
+.ty:hover,.ty:active{color:var(--ink);background:rgba(234,246,251,.08)}
+.ty:disabled{opacity:.25;cursor:default;background:none;color:var(--mute)}
 .cy-mix{font:700 26px var(--cond)}
 .cy-type{font:600 15px var(--cond);fill:#0b2230}
 .cap{text-align:center;font-size:13px;line-height:1.3;min-height:2.6em}
@@ -295,7 +302,8 @@ button:focus-visible,input:focus-visible,.cy:focus-visible{outline:3px solid var
 @media(max-width:359px){
 #rack{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 10px}
 .slot{display:grid;grid-template-columns:52px minmax(0,1fr);grid-template-rows:1fr auto;gap:6px 8px;align-items:start}
-.cy{grid-row:1/3;border-radius:10px}
+.cyw{grid-row:1/3}
+.cy{border-radius:10px}
 .cap{text-align:left;min-height:0}
 .fill{align-self:end;margin-top:0}
 .fill input{flex:1;width:auto}
@@ -305,7 +313,7 @@ button:focus-visible,input:focus-visible,.cy:focus-visible{outline:3px solid var
 <main class="wrap main">
   <section class="panel">
     <h2>Cylinders</h2>
-    <p class="hint">Swipe ↕ to change O₂ % · swipe ↔ to change cylinder type · tap to switch on/off. Role (bottom/deco) follows from ppO₂ at depth.</p>
+    <p class="hint">Swipe ↕ to change O₂ % · swipe ↔ or press ‹ › to change cylinder type · tap to switch on/off. Role (bottom/deco) follows from ppO₂ at depth.</p>
     <div id="rack"></div>
     <div class="gauge-key">
       <span><i style="background:#dff3fb"></i>fill</span>

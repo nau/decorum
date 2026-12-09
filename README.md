@@ -123,7 +123,7 @@ Open https://decorum.computer/ and add it to the home screen:
 After the first visit it works offline: a service worker caches the page. The app gets a new version the next time
 it opens with a network.
 
-Controls: the − / + buttons at the depth (hold to repeat). On a cylinder: swipe ↕ for O₂ %, swipe ↔ for the cylinder
+Controls: the − / + buttons at the depth (hold to repeat). On a cylinder: swipe ↕ for O₂ %, swipe ↔ or press the ‹ › arrows beside it for the cylinder
 type, tap for on/off. Keyboard on a cylinder: ↑/↓, ←/→, Enter.
 
 ## Development

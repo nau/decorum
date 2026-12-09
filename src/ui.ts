@@ -210,7 +210,11 @@ function buildRack(): void {
     .map(
       (_, i) => `
     <div class="slot" data-i="${i}">
-      <div class="cy" id="cy${i}" tabindex="0" role="button" aria-label="Cylinder ${i + 1}"></div>
+      <div class="cyw">
+        <div class="cy" id="cy${i}" tabindex="0" role="button" aria-label="Cylinder ${i + 1}"></div>
+        <button class="ty prev" id="tp${i}" type="button" aria-label="Cylinder ${i + 1}: smaller type">‹</button>
+        <button class="ty next" id="tn${i}" type="button" aria-label="Cylinder ${i + 1}: larger type">›</button>
+      </div>
       <div class="cap" id="cap${i}"></div>
       <label class="fill"><span id="pu${i}">bar</span><input id="p${i}" type="number" inputmode="numeric"></label>
     </div>`,
@@ -218,6 +222,8 @@ function buildRack(): void {
     .join('')
   state.cylinders.forEach((_, i) => {
     attachGestures($(`cy${i}`), i)
+    $(`tp${i}`).addEventListener('click', () => update(() => changeType(i, -1)))
+    $(`tn${i}`).addEventListener('click', () => update(() => changeType(i, 1)))
     const input = $<HTMLInputElement>(`p${i}`)
     input.addEventListener('change', () => {
       const v = Number(input.value)
@@ -233,6 +239,9 @@ function renderRack(normal: ScenarioResult | undefined): void {
     el.classList.toggle('off', !c.active)
     el.setAttribute('aria-pressed', String(c.active))
     el.setAttribute('aria-label', `Cylinder ${i + 1}: ${cylinderType(c.typeId).label}, ${mixName(c.o2)}, ${c.active ? 'on' : 'off'}`)
+    const type = CYLINDER_TYPES.findIndex((t) => t.id === c.typeId)
+    $<HTMLButtonElement>(`tp${i}`).disabled = type <= 0
+    $<HTMLButtonElement>(`tn${i}`).disabled = type >= CYLINDER_TYPES.length - 1
     $(`cap${i}`).innerHTML = rackCaption(c, i)
     const input = $<HTMLInputElement>(`p${i}`)
     $(`pu${i}`).textContent = unit('pressure')
