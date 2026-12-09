@@ -358,9 +358,13 @@ const PARAMS: readonly Param[] = [
   { key: 'ppO2Deco', label: 'ppO₂ deco', unit: 'bar', min: 1.2, max: 1.6, step: 0.05, digits: 2 },
 ]
 
+/** Depth has its own controls in the first card and in the mini bar. */
+const DEPTH = PARAMS[0]
+const SETTINGS = PARAMS.slice(1)
+
 function buildSettings(): void {
   $('params').innerHTML =
-    PARAMS.map(
+    SETTINGS.map(
       (p) => `
     <div class="param">
       <span class="pl">${p.label}</span>
@@ -378,7 +382,7 @@ function buildSettings(): void {
     <div class="param"><span class="pl">Double failure<small>deco gas + bottom-gas cylinder</small></span>
       <button type="button" class="tog" id="dbl" role="switch"></button></div>`
 
-  for (const p of PARAMS) attachScrub($(`v-${p.key}`), p)
+  for (const p of SETTINGS) attachScrub($(`v-${p.key}`), p)
 
   $('params').addEventListener('click', (e) => {
     const b = (e.target as HTMLElement).closest('button')
@@ -482,7 +486,7 @@ function sanitize(st: State): void {
 }
 
 function renderSettings(): void {
-  for (const p of PARAMS) {
+  for (const p of SETTINGS) {
     const u = paramUnits(p)
     $(`v-${p.key}`).innerHTML = `${(state.settings[p.key] * u.f).toFixed(u.digits)}<small> ${u.unit}</small>`
   }
@@ -502,41 +506,143 @@ function renderSettings(): void {
 function renderHeadline(atMax: ScenarioResult[]): void {
   const s = state.settings
   const normal = atMax.find((r) => r.kind === 'normal')
-  const big = $('bt-big')
-  const facts = $('facts')
-  $('bt-sub').textContent = `${fmtDepth(s.depth)} ${unit('depth')} · GF ${s.gfLow}/${s.gfHigh} · reserve ${fmtP(s.reserve)} ${unit('pressure')}`
+  const set = (id: string, text: string): void => {
+    $(id).textContent = text
+  }
+  for (const el of document.querySelectorAll('.u-p')) el.textContent = unit('pressure')
+  for (const el of document.querySelectorAll('.u-d')) el.textContent = unit('depth')
+  set('r-gf', `${s.gfLow}/${s.gfHigh}`)
+  set('r-res', fmtP(s.reserve))
+  set('d-val', fmtDepth(s.depth))
+  set('mini-depth', `${fmtDepth(s.depth)} ${unit('depth')}`)
 
-  const mini = $('mini')
+  const limit = $('r-limit')
+  const noPlan = (bt: string, mini: string, message: string): void => {
+    set('bt-big', bt)
+    for (const id of ['r-tts', 'r-rt', 'r-turn']) set(id, '—')
+    set('mini-vals', mini)
+    limit.className = 'err'
+    limit.innerHTML = message
+  }
   if (solution.errors.length) {
-    mini.textContent = 'No plan: check cylinders'
-    big.textContent = '—'
-    facts.innerHTML = solution.errors.map((e) => `<p class="err">${esc(e)}</p>`).join('')
+    noPlan('—', 'No plan: check cylinders', solution.errors.map(esc).join('<br>'))
     return
   }
   if (solution.maxBT === null || !normal) {
-    mini.textContent = 'Not enough gas'
-    big.textContent = '0'
     const b = solution.bottleneck
-    facts.innerHTML = `<p class="err">Not enough gas even for ${solution.minBT} min (descent only)${b ? `: scenario “${esc(b.label)}”` : ''}.</p>`
+    noPlan('0', 'Not enough gas', `Not enough gas even for ${solution.minBT} min (descent only)${b ? `: scenario “${esc(b.label)}”` : ''}.`)
     return
   }
 
-  big.textContent = String(solution.maxBT)
-  const backs = backIndices()
-  const turn = backs.map((i) => fmtP(normal.turnPressures[i])).join(' / ')
-  // Slim sticky summary for phones, so the result stays visible while swiping cylinders lower on the page.
-  mini.innerHTML = `BT <b>${solution.maxBT}</b> · TTS <b>${fmtMin(normal.tts)}</b> · turn <b>${turn}</b> ${unit('pressure')}`
+  const turn = backIndices()
+    .map((i) => fmtP(normal.turnPressures[i]))
+    .join('/')
+  const tts = fmtMin(normal.tts)
+  const rt = fmtMin(normal.runtime)
+  set('bt-big', String(solution.maxBT))
+  set('r-tts', tts)
+  set('r-rt', rt)
+  $('r-turn').innerHTML = turn.replace(/\//g, '/<wbr>')
+  const miniCell = (label: string, value: string, cls = ''): string =>
+    `<div><div class="lab">${label}</div><div class="val ${cls}">${value}</div></div>`
+  $('mini-vals').innerHTML =
+    miniCell('BT', String(solution.maxBT), 'ok') + miniCell('TTS', tts) + miniCell('RT', rt) + miniCell(`Turn, ${unit('pressure')}`, turn)
   const b = solution.bottleneck
-  const next = solution.maxBT + 1
-  const limitNote = b
-    ? `${esc(b.label)}: at BT ${next} cylinder #${b.limitingCylinder + 1} ends with ${fmtP(b.margin + s.reserve)} ${unit('pressure')}`
+  limit.className = ''
+  limit.innerHTML = b
+    ? `${esc(b.label)}: at BT ${solution.maxBT + 1} cylinder #${b.limitingCylinder + 1} ends with ${fmtP(b.margin + s.reserve)} ${unit('pressure')}`
     : `gas lasts beyond ${MAX_BT} min`
+}
 
-  facts.innerHTML = `
-    <div><dt>TTS at turn</dt><dd>${fmtMin(normal.tts)}<small> min</small></dd></div>
-    <div><dt>Turn pressure</dt><dd>${turn}<small> ${unit('pressure')}</small></dd></div>
-    <div><dt>Runtime</dt><dd>${fmtMin(normal.runtime)}<small> min</small></dd></div>
-    <div class="wide"><dt>Limiting factor</dt><dd class="txt">${limitNote}</dd></div>`
+/** − / + of the depth, in the first card and in the mini bar. A press that stays down repeats the step. */
+function setupDepthButtons(): void {
+  let timer = 0
+  let repeated = false
+  const step = (d: number): void => update(() => stepParam(DEPTH, d))
+  const stop = (): void => {
+    clearTimeout(timer)
+    timer = 0
+  }
+  const button = (e: Event): HTMLElement | null => (e.target as HTMLElement).closest<HTMLElement>('[data-depth]')
+  document.addEventListener('pointerdown', (e) => {
+    const b = button(e)
+    stop()
+    repeated = false
+    if (!b || e.button !== 0) return
+    const d = Number(b.dataset.depth)
+    const again = (): void => {
+      repeated = true
+      step(d)
+      timer = window.setTimeout(again, 130)
+    }
+    timer = window.setTimeout(again, 450)
+  })
+  for (const ev of ['pointerup', 'pointercancel', 'blur'] as const) window.addEventListener(ev, stop)
+  document.addEventListener('contextmenu', (e) => {
+    if (button(e)) e.preventDefault()
+  })
+  document.addEventListener('click', (e) => {
+    const b = button(e)
+    if (!b) return
+    // The click that ends a long press must not add one more step.
+    if (repeated) repeated = false
+    else step(Number(b.dataset.depth))
+  })
+}
+
+/** The mini bar shows only while the first card is off the screen. */
+function setupMiniBar(): void {
+  const mini = $('mini')
+  new IntersectionObserver(([entry]) => {
+    const show = !entry.isIntersecting
+    mini.classList.toggle('show', show)
+    mini.inert = !show
+  }).observe(document.querySelector('.result')!)
+}
+
+const TERMS: Record<string, [string, string]> = {
+  bt: ['Max BT – maximum bottom time.', 'The time from the start of the descent to the start of the ascent. Every cylinder keeps its reserve in each scenario.'],
+  tts: ['TTS – time to surface.', 'The ascent with all stops, from the end of the bottom time.'],
+  rt: ['RT – runtime.', 'The full dive time: bottom time plus TTS.'],
+  turn: ['Turn – turn pressure.', 'The pressure of each bottom-gas cylinder at the end of the bottom time. Start the ascent when a cylinder falls to it.'],
+  gf: ['GF – gradient factors, GF Low / GF High.', 'They set how conservative the decompression is. Change them in Settings.'],
+  reserve: ['Reserve.', 'The lowest pressure that each cylinder must have at the surface. Change it in Settings.'],
+}
+
+/** Hints for the abbreviations of the first card: a tap or the mouse pointer opens one, a tap anywhere closes it. */
+function setupTerms(): void {
+  const tip = $('tip')
+  let open: HTMLElement | null = null
+  const hide = (): void => {
+    tip.hidden = true
+    open = null
+  }
+  const show = (el: HTMLElement): void => {
+    const [name, text] = TERMS[el.dataset.term!]
+    tip.innerHTML = `<b>${name}</b> ${text}`
+    tip.hidden = false
+    open = el
+    const r = el.getBoundingClientRect()
+    const left = clamp(r.left, 8, document.documentElement.clientWidth - tip.offsetWidth - 8)
+    tip.style.left = `${left + window.scrollX}px`
+    tip.style.top = `${r.bottom + window.scrollY + 6}px`
+  }
+  const term = (e: Event): HTMLElement | null => (e.target as HTMLElement).closest<HTMLElement>('.term')
+  document.addEventListener('click', (e) => {
+    const el = term(e)
+    if (el && el !== open) show(el)
+    else hide()
+  })
+  document.addEventListener('pointerover', (e) => {
+    const el = term(e)
+    if (el && e.pointerType === 'mouse') show(el)
+  })
+  document.addEventListener('pointerout', (e) => {
+    if (term(e) && e.pointerType === 'mouse') hide()
+  })
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') hide()
+  })
 }
 
 // ───────────────────────────── Envelope chart ─────────────────────────────
@@ -1059,6 +1165,9 @@ function setupInstallBar(): void {
     bar.hidden = false
   }
 }
+setupDepthButtons()
+setupMiniBar()
+setupTerms()
 setupInstallBar()
 
 // Offline web app: cache the page so it opens without a network. Service workers need https or localhost.

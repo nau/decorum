@@ -166,25 +166,50 @@ button:focus-visible,input:focus-visible,.cy:focus-visible{outline:3px solid var
 .head h1{font-size:clamp(30px,5vw,44px)}
 .head p{margin:0;color:var(--mute)}
 .ghost{background:none;border:1px solid var(--line);border-radius:10px;padding:8px 14px;min-height:44px;cursor:pointer;color:var(--mute)}
-.result{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 28px;align-items:end;margin-top:14px;padding:16px 0 18px;border-bottom:1px solid var(--line)}
-.bt{display:flex;align-items:baseline;gap:8px}
-.bt #bt-big{font:700 clamp(72px,14vw,120px)/.9 var(--cond);color:var(--ok);font-variant-numeric:tabular-nums;white-space:nowrap}
-.bt span{font:600 22px var(--cond);color:var(--mute)}
-.bt-cap{font-size:14px;color:var(--mute)}
-#facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 18px;margin:0}
-#facts dt{font-size:13px;color:var(--mute)}
-#facts dd{margin:0;font:600 30px/1.1 var(--cond);white-space:nowrap}
-#facts dd small{font-size:16px;color:var(--mute);font-weight:500}
-#facts .wide{grid-column:1/-1}
-#facts .txt{font:500 16px/1.35 Barlow,sans-serif;white-space:normal}
+.result{margin-top:10px;padding:6px 0 0;border-bottom:1px solid var(--line)}
+.result dl{margin:0}.result dd{margin:0}
+.result dt,.lab{font-size:13px;color:var(--mute);white-space:nowrap}
+.val{font:700 26px/1.1 var(--cond);font-variant-numeric:tabular-nums}
+.res-top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px}
+.pair{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;grid-auto-flow:column;column-gap:20px;align-items:baseline}
+.pair>div,.strip>div{display:contents}
+.limit{margin-top:12px}
+.limit dd{font-size:15px;line-height:1.35}
+.res-depth{display:grid;justify-items:end;align-content:start}
+#d-val{font-size:52px;line-height:1}
+.dstep{display:flex;align-items:center;gap:8px}
+.res-depth .dstep{margin-top:8px}
+.dstep button{width:56px;height:44px;background:none;border:1px solid #2a6480;border-radius:10px;font:600 26px/1 var(--cond);cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.dstep button:active{background:var(--panel)}
+.strip{display:grid;grid-template-columns:auto auto auto minmax(0,1fr);grid-template-rows:auto auto;grid-auto-flow:column;column-gap:20px;align-items:baseline;border-top:1px solid var(--line);margin-top:12px;padding:10px 0 14px}
+.strip .val{font-size:32px}
+.strip #bt-big{font-size:44px;color:var(--ok)}
+.term{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;cursor:help;text-decoration:underline dotted;text-underline-offset:3px}
+#tip{position:absolute;z-index:20;max-width:min(320px,calc(100vw - 16px));background:var(--panel);border:1px solid #2a6480;border-radius:10px;padding:8px 10px;font-size:14px;line-height:1.35}
+#tip b{font-weight:600}
+@media(min-width:900px){
+.result{display:flex;align-items:flex-end;gap:48px;padding-bottom:16px}
+.res-top{display:contents}
+.strip{order:-1;border-top:0;margin:0;padding:0;column-gap:32px;grid-template-columns:repeat(4,auto)}
+.strip .val{font-size:48px}.strip #bt-big{font-size:84px;line-height:.9}
+.res-info{flex:1}
+.limit dd{max-width:44ch}
+}
 .err{color:var(--buoy);margin:0;font-weight:600}
-#mini{display:none}
 .tagline{margin:2px 0 0;color:var(--mute);font-size:15px;line-height:1.35;max-width:60ch}
 .head-btns{display:flex;gap:8px;flex-shrink:0}
 .brand{display:flex;align-items:center;gap:10px}
 .brand svg{height:40px;width:37px;flex-shrink:0}
-@media(max-width:900px){#mini{display:block;position:sticky;top:0;z-index:5;background:#041a27;border-bottom:1px solid var(--line);padding:8px max(16px,4vw);font-size:15px;color:var(--mute)}#mini b{color:var(--ok);font:700 20px var(--cond)}}
-@media(max-width:600px){.result{grid-template-columns:minmax(0,1fr)}#facts{grid-template-columns:repeat(2,minmax(0,1fr))}#facts dd{font-size:26px}}
+#mini{position:fixed;top:0;left:0;right:0;z-index:5;background:#041a27;border-bottom:1px solid var(--line);padding:calc(6px + env(safe-area-inset-top)) max(12px,4vw) 6px;display:flex;justify-content:space-between;align-items:center;gap:10px;transform:translateY(-100%);visibility:hidden;transition:transform .18s,visibility .18s}
+#mini.show{transform:none;visibility:visible}
+#mini-vals{display:flex;gap:16px;align-items:flex-end;color:var(--mute);font-size:14px}
+#mini-vals .lab{font-size:12px}
+#mini-vals .val{font-size:20px;color:var(--ink)}
+#mini-vals .val.ok{color:var(--ok)}
+#mini .dstep{gap:4px}
+#mini .dstep button{width:40px;height:40px}
+#mini-depth{font:700 20px var(--cond);min-width:3.2em;text-align:center;white-space:nowrap}
+@media(max-width:600px){.tagline{display:none}.result{margin-top:2px}.strip{column-gap:14px}.strip dt{font-size:12px}.strip .val{font-size:30px}.main{padding-top:12px!important}}
 </style>
 <header class="top">
   <div class="wrap">
@@ -204,16 +229,42 @@ button:focus-visible,input:focus-visible,.cy:focus-visible{outline:3px solid var
       </div>
     </div>
     <p class="tagline">How long you can stay at depth so that every cylinder keeps its reserve, even after a gas failure.</p>
-    <div class="result" aria-live="polite">
-      <div>
-        <div class="bt"><b id="bt-big">—</b><span>min</span></div>
-        <div class="bt-cap">max bottom time · <span id="bt-sub"></span></div>
+    <div class="result">
+      <div class="res-top">
+        <div class="res-info">
+          <dl class="pair">
+            <div><dt><button type="button" class="term" data-term="gf">GF</button></dt><dd class="val" id="r-gf"></dd></div>
+            <div><dt><button type="button" class="term" data-term="reserve">Reserve</button>, <span class="u-p">bar</span></dt><dd class="val" id="r-res"></dd></div>
+          </dl>
+          <dl class="limit" aria-live="polite"><dt>Limiting factor</dt><dd id="r-limit"></dd></dl>
+        </div>
+        <div class="res-depth">
+          <span class="lab">Depth, <span class="u-d">m</span></span>
+          <output class="val" id="d-val"></output>
+          <div class="dstep">
+            <button type="button" data-depth="-1" aria-label="Depth: decrease">−</button>
+            <button type="button" data-depth="1" aria-label="Depth: increase">+</button>
+          </div>
+        </div>
       </div>
-      <dl id="facts"></dl>
+      <dl class="strip" aria-live="polite">
+        <div><dt><button type="button" class="term" data-term="bt">Max BT</button>, min</dt><dd class="val" id="bt-big">—</dd></div>
+        <div><dt><button type="button" class="term" data-term="tts">TTS</button>, min</dt><dd class="val" id="r-tts"></dd></div>
+        <div><dt><button type="button" class="term" data-term="rt">RT</button>, min</dt><dd class="val" id="r-rt"></dd></div>
+        <div><dt><button type="button" class="term" data-term="turn">Turn</button>, <span class="u-p">bar</span></dt><dd class="val" id="r-turn"></dd></div>
+      </dl>
     </div>
   </div>
 </header>
-<div id="mini" aria-hidden="true"></div>
+<div id="mini" inert>
+  <div id="mini-vals"></div>
+  <div class="dstep">
+    <button type="button" data-depth="-1" aria-label="Depth: decrease">−</button>
+    <output id="mini-depth"></output>
+    <button type="button" data-depth="1" aria-label="Depth: increase">+</button>
+  </div>
+</div>
+<div id="tip" role="tooltip" hidden></div>
 
 <style>
 .main{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;padding-top:22px;padding-bottom:12px}
