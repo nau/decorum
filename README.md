@@ -126,6 +126,9 @@ it opens with a network.
 Controls: the − / + buttons at the depth (hold to repeat). On a cylinder: swipe ↕ for O₂ %, swipe ↔ or press the ‹ › arrows beside it for the cylinder
 type, tap for on/off. Keyboard on a cylinder: ↑/↓, ←/→, Enter.
 
+Keyboard shortcuts: `−` / `+` for the depth, `U` for the units, `L` for the last stop, `1`–`4` to go to a
+cylinder, `?` for the list of keys. They do nothing while the focus is in a text field.
+
 ## Development
 
 ```sh

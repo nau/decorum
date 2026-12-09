@@ -622,6 +622,65 @@ function setupDepthButtons(): void {
   })
 }
 
+/** Keyboard shortcuts of the page, in the order of the list that `?` opens. */
+const KEYS: readonly [string, string][] = [
+  ['− / +', 'Depth: one step down or up'],
+  ['U', 'Units: metric or imperial'],
+  ['L', 'Last stop: 3 m or 6 m'],
+  ['1 – 4', 'Go to a cylinder'],
+  ['↑ / ↓', 'On a cylinder: O₂ % (with Shift: 5 %)'],
+  ['← / →', 'On a cylinder: cylinder type'],
+  ['Enter', 'On a cylinder: on or off'],
+  ['?', 'This list'],
+  ['Esc', 'Close'],
+]
+
+/**
+ * Shortcuts for a keyboard. A key does nothing while the focus is in a text field, or with Ctrl, Alt or Cmd,
+ * so the shortcuts of the browser and typing a pressure stay as they are.
+ */
+function setupKeys(): void {
+  const dialog = $<HTMLDialogElement>('keys')
+  $('keys-list').innerHTML = KEYS.map(([k, text]) => `<dt><kbd>${esc(k)}</kbd></dt><dd>${esc(text)}</dd>`).join('')
+  $('keys-open').addEventListener('click', () => dialog.showModal())
+  // A click on the backdrop closes the list; a click inside it does not.
+  dialog.addEventListener('click', (e) => {
+    if (e.target === dialog) dialog.close()
+  })
+  document.addEventListener('keydown', (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return
+    const t = e.target as HTMLElement
+    if (t.closest('input, textarea, select, [contenteditable]')) return
+    if (dialog.open) {
+      if (e.key === '?') dialog.close()
+      return
+    }
+    const actions: Record<string, () => void> = {
+      '+': () => update(() => stepParam(DEPTH, 1)),
+      '=': () => update(() => stepParam(DEPTH, 1)),
+      '-': () => update(() => stepParam(DEPTH, -1)),
+      _: () => update(() => stepParam(DEPTH, -1)),
+      u: () =>
+        update(() => {
+          state.units = state.units === 'metric' ? 'imperial' : 'metric'
+          snapToUnits()
+        }),
+      l: () => update(() => (state.settings.lastStop = state.settings.lastStop === 3 ? 6 : 3)),
+      '?': () => dialog.showModal(),
+    }
+    const act = actions[e.key.length === 1 ? e.key.toLowerCase() : e.key]
+    if (act) {
+      e.preventDefault()
+      act()
+    } else if (e.key >= '1' && e.key <= String(state.cylinders.length) && e.key.length === 1) {
+      e.preventDefault()
+      const cy = $(`cy${Number(e.key) - 1}`)
+      cy.focus()
+      cy.scrollIntoView({ block: 'nearest' })
+    }
+  })
+}
+
 /** The mini bar shows only while the first card is off the screen. */
 function setupMiniBar(): void {
   const mini = $('mini')
@@ -1229,6 +1288,7 @@ function setupInstallBar(): void {
 setupDepthButtons()
 setupMiniBar()
 setupTerms()
+setupKeys()
 setupInstallBar()
 
 // Offline web app: cache the page so it opens without a network. Service workers need https or localhost.

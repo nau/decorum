@@ -187,6 +187,15 @@ button:focus-visible,input:focus-visible,.cy:focus-visible{outline:3px solid var
 .term{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;cursor:help;text-decoration:underline dotted;text-underline-offset:3px}
 #tip{position:absolute;z-index:20;max-width:min(320px,calc(100vw - 16px));background:var(--panel);border:1px solid #2a6480;border-radius:10px;padding:8px 10px;font-size:14px;line-height:1.35}
 #tip b{font-weight:600}
+#keys{background:var(--panel);color:var(--ink);border:1px solid #2a6480;border-radius:14px;padding:18px 20px;max-width:min(380px,calc(100vw - 32px))}
+#keys::backdrop{background:rgba(3,18,27,.6)}
+#keys h2{font-size:24px;margin-bottom:10px}
+#keys dl{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;margin:0 0 14px;font-size:15px;align-items:baseline}
+#keys dt,#keys dd{margin:0}
+kbd{font:600 15px var(--cond);border:1px solid var(--line);border-radius:6px;padding:2px 7px;white-space:nowrap;background:var(--bg)}
+/* The link to the key list shows only where a keyboard is likely: a pointer that can hover. */
+#keys-open{display:none;background:none;border:0;padding:0;color:var(--mute);text-decoration:underline;cursor:pointer;font-size:14px}
+@media(hover:hover) and (pointer:fine){#keys-open{display:inline}}
 @media(min-width:1100px){
 .result{display:flex;flex-wrap:wrap;align-items:flex-end;gap:16px 48px;padding-bottom:16px}
 .res-top{display:contents}
@@ -269,6 +278,11 @@ button:focus-visible,input:focus-visible,.cy:focus-visible{outline:3px solid var
   </div>
 </div>
 <div id="tip" role="tooltip" hidden></div>
+<dialog id="keys" aria-labelledby="keys-h">
+  <h2 id="keys-h">Keyboard</h2>
+  <dl id="keys-list"></dl>
+  <form method="dialog"><button class="ghost">Close</button></form>
+</dialog>
 
 <style>
 .main{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;padding-top:22px;padding-bottom:12px}
@@ -313,7 +327,7 @@ button:focus-visible,input:focus-visible,.cy:focus-visible{outline:3px solid var
 <main class="wrap main">
   <section class="panel">
     <h2>Cylinders</h2>
-    <p class="hint">Swipe ↕ to change O₂ % · swipe ↔ or press ‹ › to change cylinder type · tap to switch on/off. Role (bottom/deco) follows from ppO₂ at depth.</p>
+    <p class="hint">Swipe ↕ to change O₂ % · swipe ↔ or press ‹ › to change cylinder type · tap to switch on/off. Role (bottom/deco) follows from ppO₂ at depth. <button type="button" id="keys-open">Keyboard: press ? for the keys.</button></p>
     <div id="rack"></div>
     <div class="gauge-key">
       <span><i style="background:#dff3fb"></i>fill</span>
