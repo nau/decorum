@@ -671,7 +671,8 @@ const FAMILY: Record<ScenarioKind, { label: string; colour: string }> = {
   normal: { label: 'normal', colour: '#eaf6fb' },
   lostDeco: { label: 'lost deco gas', colour: '#f5d33f' },
   lostBack: { label: 'lost bottom gas', colour: '#4fd1e8' },
-  double: { label: 'double failure', colour: '#ff7a2e' },
+  // Not orange: orange means only "breaks the reserve". This pink keeps a colour-blind ΔE of 13 from the other lines.
+  double: { label: 'double failure', colour: '#f0509a' },
 }
 
 /** Bottom time of the detailed plan. With no pointer on them, the graph cursors rest here. */
