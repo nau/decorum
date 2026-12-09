@@ -173,7 +173,7 @@ button:focus-visible,input:focus-visible,.cy:focus-visible{outline:3px solid var
 .res-top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px}
 .pair{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;grid-auto-flow:column;column-gap:20px;align-items:baseline}
 .pair>div,.strip>div{display:contents}
-.limit{margin-top:12px}
+.result .limit{margin-top:12px}
 .limit dd{font-size:15px;line-height:1.35}
 .res-depth{display:grid;justify-items:end;align-content:start}
 #d-val{font-size:52px;line-height:1}
@@ -181,7 +181,7 @@ button:focus-visible,input:focus-visible,.cy:focus-visible{outline:3px solid var
 .res-depth .dstep{margin-top:8px}
 .dstep button{width:56px;height:44px;background:none;border:1px solid #2a6480;border-radius:10px;font:600 26px/1 var(--cond);cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .dstep button:active{background:var(--panel)}
-.strip{display:grid;grid-template-columns:auto auto auto minmax(0,1fr);grid-template-rows:auto auto;grid-auto-flow:column;column-gap:20px;align-items:baseline;border-top:1px solid var(--line);margin-top:12px;padding:10px 0 14px}
+.result .strip{display:grid;grid-template-columns:auto auto auto minmax(0,1fr);grid-template-rows:auto auto;grid-auto-flow:column;column-gap:20px;align-items:baseline;border-top:1px solid var(--line);margin-top:16px;padding:10px 0 14px}
 .strip .val{font-size:32px}
 .strip #bt-big{font-size:44px;color:var(--ok)}
 .term{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;cursor:help;text-decoration:underline dotted;text-underline-offset:3px}
@@ -190,7 +190,7 @@ button:focus-visible,input:focus-visible,.cy:focus-visible{outline:3px solid var
 @media(min-width:900px){
 .result{display:flex;align-items:flex-end;gap:48px;padding-bottom:16px}
 .res-top{display:contents}
-.strip{order:-1;border-top:0;margin:0;padding:0;column-gap:32px;grid-template-columns:repeat(4,auto)}
+.result .strip{order:-1;border-top:0;margin:0;padding:0;column-gap:32px;grid-template-columns:repeat(4,auto)}
 .strip .val{font-size:48px}.strip #bt-big{font-size:84px;line-height:.9}
 .res-info{flex:1}
 .limit dd{max-width:44ch}
@@ -209,7 +209,7 @@ button:focus-visible,input:focus-visible,.cy:focus-visible{outline:3px solid var
 #mini .dstep{gap:4px}
 #mini .dstep button{width:40px;height:40px}
 #mini-depth{font:700 20px var(--cond);min-width:3.2em;text-align:center;white-space:nowrap}
-@media(max-width:600px){.tagline{display:none}.result{margin-top:2px}.strip{column-gap:14px}.strip dt{font-size:12px}.strip .val{font-size:30px}.main{padding-top:12px!important}}
+@media(max-width:600px){.tagline{display:none}.result{margin-top:2px}.result .strip{column-gap:14px}.strip dt{font-size:12px}.strip .val{font-size:30px}.main{padding-top:12px!important}}
 </style>
 <header class="top">
   <div class="wrap">

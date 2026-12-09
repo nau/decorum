@@ -342,7 +342,7 @@ interface Param {
 }
 
 const PARAMS: readonly Param[] = [
-  { key: 'depth', label: 'Depth', unit: 'm', min: 10, max: 70, step: 1, q: 'depth', imp: { step: 10 } },
+  { key: 'depth', label: 'Depth', unit: 'm', min: 10, max: 70, step: 1, q: 'depth', imp: { step: 5 } },
   { key: 'reserve', label: 'Reserve per cylinder', unit: 'bar', min: 0, max: 100, step: 5, q: 'pressure', imp: { step: 50 } },
   { key: 'gfLow', label: 'GF Low', unit: '%', min: 10, max: 100, step: 5 },
   { key: 'gfHigh', label: 'GF High', unit: '%', min: 40, max: 100, step: 5 },
@@ -362,10 +362,34 @@ const PARAMS: readonly Param[] = [
 const DEPTH = PARAMS[0]
 const SETTINGS = PARAMS.slice(1)
 
+/**
+ * The order of the Settings cards. The grid has two columns, so each pair of lines here is one row.
+ * The settings that a diver changes most often come first.
+ */
+const SETTINGS_ORDER: readonly (NumericKey | 'lastStop' | 'double' | 'units')[] = [
+  'gfLow', 'gfHigh',
+  'rmvBottom', 'rmvDeco',
+  'rmvStress', 'stressMinutes',
+  'ppO2Bottom', 'ppO2Deco',
+  'lastStop', 'double',
+  'reserve', 'switchStop',
+  'descentRate', 'ascentRate',
+  'stopAscentRate', 'units',
+]
+
 function buildSettings(): void {
-  $('params').innerHTML =
-    SETTINGS.map(
-      (p) => `
+  const card = (key: (typeof SETTINGS_ORDER)[number]): string => {
+    if (key === 'lastStop')
+      return `<div class="param"><span class="pl">Last stop</span>
+      <div class="seg" role="group"><button type="button" id="ls3" data-ls="3">3 m</button><button type="button" id="ls6" data-ls="6">6 m</button></div></div>`
+    if (key === 'units')
+      return `<div class="param"><span class="pl">Units</span>
+      <div class="seg" role="group"><button type="button" id="u-metric" data-u="metric">Metric</button><button type="button" id="u-imperial" data-u="imperial">Imperial</button></div></div>`
+    if (key === 'double')
+      return `<div class="param"><span class="pl">Double failure<small>deco gas + bottom-gas cylinder</small></span>
+      <button type="button" class="tog" id="dbl" role="switch"></button></div>`
+    const p = SETTINGS.find((x) => x.key === key)!
+    return `
     <div class="param">
       <span class="pl">${p.label}</span>
       <div class="step">
@@ -373,14 +397,9 @@ function buildSettings(): void {
         <output id="v-${p.key}"></output>
         <button type="button" data-k="${p.key}" data-d="1" aria-label="${p.label}: increase">+</button>
       </div>
-    </div>`,
-    ).join('') +
-    `<div class="param"><span class="pl">Last stop</span>
-      <div class="seg" role="group"><button type="button" id="ls3" data-ls="3">3 m</button><button type="button" id="ls6" data-ls="6">6 m</button></div></div>
-    <div class="param"><span class="pl">Units</span>
-      <div class="seg" role="group"><button type="button" id="u-metric" data-u="metric">Metric</button><button type="button" id="u-imperial" data-u="imperial">Imperial</button></div></div>
-    <div class="param"><span class="pl">Double failure<small>deco gas + bottom-gas cylinder</small></span>
-      <button type="button" class="tog" id="dbl" role="switch"></button></div>`
+    </div>`
+  }
+  $('params').innerHTML = SETTINGS_ORDER.map(card).join('')
 
   for (const p of SETTINGS) attachScrub($(`v-${p.key}`), p)
 
