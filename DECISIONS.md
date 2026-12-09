@@ -98,7 +98,8 @@ where GF Low applies, how stops are rounded, how the ascent between stops is cou
 ## ADR 2: Gradient factor rule
 
 **Status:** open, 2026-12-09. The run times of a Shearwater Perdix are measured and do not decide the rule.
-Decorum keeps the rule below until the stop lists of the Perdix are compared.
+The stop list of dive 2 leans to Subsurface but is inside the rounding. Decorum keeps the rule below until
+the decision is made.
 
 ### Context
 
@@ -224,6 +225,29 @@ What the Perdix numbers say:
 
 The runtime cannot decide the rule. The two rules differ in the depth of the first stop and in the minutes of the
 deep stops, so the stop lists of dives 2, 4 and 7 are the next measurement.
+
+The stop list of dive 2 (40 m, 25 min, air, GF 40/85, last stop 3 m; the unit is set to salt water), in minutes:
+
+| Stop | Decorum | Subsurface | Perdix |
+|---|---|---|---|
+| 15 m | 1 | 1.5 | 2 |
+| 12 m | 2 | 2.7 | 3 |
+| 9 m | 3 | 3.7 | 4 |
+| 6 m | 7 | 6.7 | 6 |
+| 3 m | 16 | 15.7 | 18 |
+| Sum | 29 | 30.3 | 33 |
+
+1. The first stop is at 15 m in all three, so this dive does not separate the rules by the first stop.
+2. The Perdix stops at 15, 12 and 9 m are 1 min longer than those of Decorum, and 0.3–0.5 min longer than those
+   of Subsurface. With whole minutes on the Perdix, that is nearer to Subsurface, but it is inside the rounding.
+3. The 3 m stop of the Perdix is 2 min longer than in both planners. This is where the offset that both planners
+   have comes from. The GF Low rule does not explain it.
+4. The Perdix stops sum to 33 min and its deco time is 36 min. The ascent from 40 m takes 4 min at 10 m/min, so
+   the stop minutes of the Perdix seem to include a part of the travel. Decorum and Subsurface count the travel
+   apart from the stops.
+
+One dive at whole minutes still does not decide the rule. What it adds: the deep stops lean to Subsurface, and
+the larger part of the difference to the Perdix is at the last stop, in both planners.
 
 ### Options
 
