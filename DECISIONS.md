@@ -97,7 +97,8 @@ where GF Low applies, how stops are rounded, how the ascent between stops is cou
 
 ## ADR 2: Gradient factor rule
 
-**Status:** open, 2026-12-09. Decorum keeps the rule below until the check with a Shearwater Perdix is done.
+**Status:** open, 2026-12-09. The run times of a Shearwater Perdix are measured and do not decide the rule.
+Decorum keeps the rule below until the stop lists of the Perdix are compared.
 
 ### Context
 
@@ -191,18 +192,38 @@ ascent 10 m/min; deco gas up to ppO₂ 1.61; the last stop from the settings. Th
 of recent dives, so the check needs a computer with clear tissues. The manuals found do not say whether the bottom
 time includes the descent; the two planners here assume that it does.
 
-| # | Dive | GF | Last stop | Decorum | Subsurface | Perdix |
-|---|---|---|---|---|---|---|
-| 1 | 30 m, 40 min, air | 40/85 | 3 m | 75.0 | 75.3 | |
-| 2 | 40 m, 25 min, air | 40/85 | 3 m | 58.0 | 59.3 | |
-| 3 | 40 m, 25 min, air + EAN50 | 40/85 | 3 m | 45.0 | 45.3 | |
-| 4 | 45 m, 25 min, air + O₂ | 40/85 | 6 m | 52.5 | 54.6 | |
-| 5 | 45 m, 30 min, air + EAN50 | 30/70 | 3 m | 76.5 | 76.3 | |
-| 6 | 50 m, 20 min, air + EAN50 + O₂ | 40/85 | 6 m | 39.0 | 39.6 | |
-| 7 | 60 m, 20 min, air + EAN50 + O₂ | 30/70 | 6 m | 57.0 | 58.6 | |
-| 8 | 30 m, 60 min, EAN32 + O₂ | 50/80 | 6 m | 80.0 | 79.6 | |
+| # | Dive | GF | Last stop | Decorum | Subsurface | Perdix runtime | Perdix deco | Decorum − Perdix | Subsurface − Perdix |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | 30 m, 40 min, air | 40/85 | 3 m | 75.0 | 75.3 | 76 | 36 | −1.0 | −0.7 |
+| 2 | 40 m, 25 min, air | 40/85 | 3 m | 58.0 | 59.3 | 61 | 36 | −3.0 | −1.7 |
+| 3 | 40 m, 25 min, air + EAN50 | 40/85 | 3 m | 45.0 | 45.3 | 47 | 22 | −2.0 | −1.7 |
+| 4 | 45 m, 25 min, air + O₂ | 40/85 | 6 m | 52.5 | 54.6 | 53 | 28 | −0.5 | +1.6 |
+| 5 | 45 m, 30 min, air + EAN50 | 30/70 | 3 m | 76.5 | 76.3 | 78 | 48 | −1.5 | −1.7 |
+| 6 | 50 m, 20 min, air + EAN50 + O₂ | 40/85 | 6 m | 39.0 | 39.6 | 40 | 20 | −1.0 | −0.4 |
+| 7 | 60 m, 20 min, air + EAN50 + O₂ | 30/70 | 6 m | 57.0 | 58.6 | 59 | 39 | −2.0 | −0.4 |
+| 8 | 30 m, 60 min, EAN32 + O₂ | 50/80 | 6 m | 80.0 | 79.6 | 81 | 21 | −1.0 | −1.4 |
 
 Runtime in minutes. Subsurface holds rates as whole mm/s, so its ascent here is 167 mm/s (10.02 m/min).
+Decorum and Subsurface ran with the rates of the Deco Planner, deco ppO₂ 1.6, salt water and no switch stop.
+
+The Perdix numbers are from the Deco Planner of the unit, read and entered by hand on 2026-12-09. The Perdix shows
+whole minutes. Not recorded: the firmware version, the salinity setting, and whether the tissues were clear.
+
+What the Perdix numbers say:
+
+1. In all 8 dives the Perdix runtime is the bottom time plus its deco time. This agrees with a bottom time that
+   includes the descent. It is not a proof.
+2. Decorum is shorter than the Perdix in all 8 dives: 0.5–3.0 min, mean 1.5 min. The largest difference is dive 2:
+   3 min of a 36 min ascent. A shorter plan needs less gas, so this is the optimistic side for a gas planner.
+3. Subsurface is shorter than the Perdix in 7 of 8 dives. Its mean distance is 1.2 min, against 1.5 min for
+   Decorum. That is not clearly closer.
+4. Both planners are below the Perdix in 15 of 16 comparisons. An offset that both planners have is not an effect
+   of the GF Low rule. Its cause is not known; the whole-minute display and the settings of the unit are possible.
+5. Decorum and Subsurface differ by more than 1 min, the resolution of the Perdix, only in dives 2, 4 and 7. In
+   dives 2 and 7 the Perdix is nearer to Subsurface; in dive 4 it is nearer to Decorum.
+
+The runtime cannot decide the rule. The two rules differ in the depth of the first stop and in the minutes of the
+deep stops, so the stop lists of dives 2, 4 and 7 are the next measurement.
 
 ### Options
 
@@ -215,10 +236,14 @@ Runtime in minutes. Subsurface holds rates as whole mm/s, so its ascent here is 
 
 ### Decision
 
-Not made. Decorum keeps option 1 until the Perdix column is filled. Then:
+Not made. The two conditions set before the measurement were: keep the Baker rule if Decorum is within about
+2 min of the Perdix on the eight dives; adopt the Subsurface rule if the Perdix is clearly closer to Subsurface.
+Neither is met: dive 2 is 3 min away, and Subsurface is not clearly closer.
 
-- If Decorum is within about 2 min of the Perdix on the eight dives, keep the Baker rule and close this record.
-- If the Perdix is clearly closer to Subsurface, adopt the Subsurface rule, with the grid as the test.
+Decorum keeps option 1 until the Perdix stop lists of dives 2, 4 and 7 are compared with the two planners:
+
+- If the first stop and the deep stops of the Perdix are those of Decorum, keep the Baker rule.
+- If they are those of Subsurface, adopt the Subsurface rule, with the grid as the test.
 
 ### Consequences of the present state
 

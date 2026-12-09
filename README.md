@@ -99,7 +99,9 @@ the agreement is closer. With GF Low equal to GF High the two planners agree wit
 dives under 2 hours, so the GF Low rule is the cause of the difference.
 
 The first stop of Decorum is at the same depth as in Subsurface in 77 % of the dives, and deeper in 23 %.
-The check against a Shearwater Perdix is open (DECISIONS.md, ADR 2).
+On eight dives entered in the Deco Planner of a Shearwater Perdix, Decorum is 0.5–3 min shorter than the Perdix
+(mean 1.5 min) and Subsurface is 1.2 min away on average. The run times do not decide the GF rule; the record is
+open (DECISIONS.md, ADR 2).
 
 ## Limits
 
