@@ -2,14 +2,14 @@
 
 > Decorum (https://decorum.computer/) is a free, open-source dive gas planner for sidemount and stage cylinders. It finds the longest bottom time at a depth such that every cylinder keeps its reserve pressure in the normal plan and in every failure scenario (lost deco gas, lost bottom-gas cylinder, optional double failure). Decompression model: Bühlmann ZHL-16C with gradient factors, air and nitrox only.
 
-Decorum is one static web page. It runs in the browser, needs no account, has no analytics, and works offline after the first visit (installable web app). Units are metric: metres, bar, litres, minutes.
+Decorum is one static web page. It runs in the browser, needs no account, has no analytics, and works offline after the first visit (installable web app). Units: metric (metres, bar, litres) or imperial (feet, psi, cubic feet). The calculation is metric.
 
 ### What it answers
 
 A deco planner gives the stops for one profile. A dive computer shows TTS. Decorum answers a different question: how long can I stay at depth so that the gas I carry still covers a lost cylinder?
 
 - Inputs: depth, up to 4 cylinders (type, O2 %, fill pressure), reserve per cylinder, GF Low / GF High, RMV (bottom, deco, stressed), problem-solving time, descent and ascent rates, ppO2 limits, last stop depth (3 or 6 m), gas-switch stop time, optional double failure.
-- Outputs: max bottom time, turn pressure for each bottom-gas cylinder, TTS at the turn, the limiting scenario, the deco schedule, CNS % and OTU, the pressure of each cylinder at the surface in each scenario, a chart of gas margin against bottom time, and a wet-notes text to copy.
+- Outputs: max bottom time, turn pressure for each bottom-gas cylinder, TTS and runtime at the turn, the limiting scenario, the deco schedule, CNS % and OTU, the pressure of each cylinder at the surface in each scenario, a chart of gas margin against bottom time, and a wet-notes text to copy.
 - How to use the result: leave the bottom at the max bottom time, or when any bottom-gas cylinder falls to its turn pressure, whichever comes first.
 
 ### Scenarios
@@ -22,7 +22,7 @@ A deco planner gives the stops for one profile. A dive computer shows TTS. Decor
 ### Limits
 
 - Not modelled: helium (trimix), CCR, altitude, fresh water, repetitive dives, real-gas compressibility, gas sharing with an out-of-gas buddy.
-- Decorum is a gas-planning check. It does not replace training, a dive computer or a certified planner.
+- Decorum is a gas-planning check. It does not replace training, a dive computer or a second planner.
 - It is not a "rock bottom" / "minimum gas" calculator for buddy gas sharing. It checks the diver's own cylinder failures with a reserve pressure per cylinder.
 
 ### Facts

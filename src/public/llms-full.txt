@@ -8,7 +8,7 @@
 - License: Apache 2.0. Price: free. No account, no analytics.
 - Contact: contact@decorum.computer
 - Form: one static web page. It works offline after the first visit and can be added to the home screen of a phone (iPhone Safari: Share → Add to Home Screen; Android Chrome: menu → Install app).
-- Units: metres, bar, litres (surface), minutes. Salt water.
+- Units: metric (metres, bar, litres at the surface) or imperial (feet, psi, cubic feet). The calculation is metric. Salt water.
 
 ## What Decorum computes
 
@@ -58,7 +58,7 @@ Default cylinders: two AL80 with air at 200 bar (on), one AL80 with EAN32 and on
 
 - Max bottom time (minutes, includes the descent).
 - Turn pressure for each bottom-gas cylinder: its pressure at the end of that bottom time in the normal plan.
-- TTS (time to surface) at the turn.
+- TTS (time to surface) and RT (runtime: bottom time plus TTS) at the turn.
 - The limiting scenario: the first scenario that breaks the reserve one minute later, and the cylinder that breaks it.
 - A chart: gas margin (pressure above the reserve in the worst cylinder on surfacing) against bottom time, one line per scenario family.
 - For any chosen bottom time: the normal deco schedule, CNS % and OTU, and a table with the pressure of each cylinder at the surface in each scenario.
@@ -83,7 +83,7 @@ Default cylinders: two AL80 with air at 200 bar (on), one AL80 with EAN32 and on
 
 The ZHL-16C coefficients, the water vapour pressure and the GF99/SurfGF formulas are the same as in Subsurface (https://github.com/subsurface/subsurface) and GasPlanner (https://github.com/jirkapok/GasPlanner). The tests (https://github.com/nau/decorum/tree/main/test) include reference plans from GasPlanner and the 16 min no-stop limit at 30 m on air (GF 100/100).
 
-One difference is on purpose: Subsurface and GasPlanner put GF Low at the raw ceiling, not at the first stop. With a low GF Low, their TTS can be 1–3 min longer.
+One difference is known: Decorum uses the gradient factor rule of Erik Baker, with GF Low at the first stop. GasPlanner uses a stricter rule for each compartment, so its plans are longer. With GF 40/85 and a deco gas, the GasPlanner runtime is usually less than 1 min longer, and up to 6 min longer (60 m for 30 min on air and oxygen: 105 min against 111 min). On long air-only dives with a low GF, the difference can be more than 20 min. Subsurface was not measured.
 
 ## Not modelled
 
@@ -91,7 +91,7 @@ One difference is on purpose: Subsurface and GasPlanner put GF Low at the raw ce
 - Real-gas compressibility: above ~230 bar the real volume is lower than the planner assumes.
 - Gas sharing with an out-of-gas buddy.
 
-Decorum is a gas-planning check. It does not replace training, a dive computer or a certified planner. Use it at your own risk.
+Decorum is a gas-planning check. It does not replace training, a dive computer or a second planner. Use it at your own risk.
 
 ## Questions and answers
 
@@ -121,7 +121,7 @@ Bühlmann ZHL-16C with gradient factors, for nitrogen only. It plans open-circui
 
 ### Why is the TTS different from Subsurface or GasPlanner?
 
-Decorum puts GF Low at the first stop. Subsurface and GasPlanner put GF Low at the raw ceiling. With a low GF Low, their TTS can be 1–3 min longer. The ZHL-16C coefficients and the water vapour pressure are the same.
+Decorum uses the gradient factor rule of Erik Baker, with GF Low at the first stop. GasPlanner uses a stricter rule for each compartment, so its plans are longer. With GF 40/85 and a deco gas, the GasPlanner runtime is usually less than 1 min longer, and up to 6 min longer on long dives. On long air-only dives with a low GF, the difference can be more than 20 min. Subsurface was not measured; expect a difference of the same kind. The ZHL-16C coefficients and the water vapour pressure are the same.
 
 ### Does Decorum support imperial units?
 
@@ -133,7 +133,7 @@ Yes. Decorum is free and open source under the Apache 2.0 license. It needs no a
 
 ### Can I use Decorum as my only dive planner?
 
-No. Decorum is a gas-planning check. It does not replace training, a dive computer or a certified planner. Compare the deco schedule with a second planner or with your dive computer.
+No. Decorum is a gas-planning check. It does not replace training or a dive computer. Compare the deco schedule with a second planner or with your dive computer.
 
 ## How to cite
 

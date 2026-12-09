@@ -8,6 +8,8 @@
 - Units: bar, metres, minutes, litres (surface). O₂ in the UI/state is a percentage, in the model a fraction.
 - Imperial is display only: `units.ts` converts at the screen. The model, the saved state and the plan link stay metric; the 3 m stop grid is shown as 10 ft.
 - Any change to deco or gas logic needs a test in `test/` with a reference number and where it came from.
+- Keep `README.md` up to date in the same commit: a change to the algorithm, an input, an output, a scenario, a limit, a control or the file layout changes the README too. `src/public/llms.txt` and `llms-full.txt` carry the same description for crawlers; update them with it.
+- The social card is `assets/og.svg` → `src/public/og-v2.png`. After a change to the card, give the PNG a new file name (platforms cache the old one) and update the `og:image`, `twitter:image` and JSON-LD `image` tags and `NOT_APP_FILES` in `build.mjs`.
 - UI text is English. Mobile first: cylinders use pointer events with `touch-action: none`.
 - Commits: conventional style (feat:, fix:, refactor:, test:, docs:, chore:), no AI attribution lines.
 

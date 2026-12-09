@@ -12,8 +12,9 @@
  *    balanced by pressure drop (sidemount alternation).
  *  - On the ascent the richest available mix is breathed from its switch depth: the MOD at the deco ppO2
  *    limit, rounded down to the 3 m grid with a 0.3 m tolerance (O2 at 6 m), then an optional switch stop.
- *  - GF Low is anchored at the first stop on the 3 m grid (Baker). Subsurface and GasPlanner anchor it at the
- *    raw GF Low ceiling, so their TTS can be 1–3 min longer at a low GF Low.
+ *  - One GF line for all compartments, with GF Low at the first stop on the 3 m grid (Baker). GasPlanner uses a
+ *    stricter rule for each compartment, so its plans are longer (measured): under 1 min typically at GF 40/85
+ *    with a deco gas, up to 6 min there, and 20 min or more on long air-only dives with a low GF.
  *  - Lost deco gas: the cylinder is unavailable for the whole ascent (planning assumption).
  *  - Lost bottom-gas cylinder: lost at the worst moment – at the end of the bottom phase – followed by a
  *    problem-solving period at depth on the stress RMV; its contents are gone.

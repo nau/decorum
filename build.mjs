@@ -29,10 +29,10 @@ const inlineIntoHtml = {
 
 /**
  * Files for crawlers and link previews, not for the app. They stay out of the precache list and the cache version:
- * the app does not need them offline, a missing one (og.png) must not fail the worker install, and a text edit
+ * the app does not need them offline, a missing one (og-v2.png) must not fail the worker install, and a text edit
  * in llms.txt must not make every installed app reload.
  */
-const NOT_APP_FILES = new Set(['sw.js', 'robots.txt', 'sitemap.xml', 'llms.txt', 'llms-full.txt', 'og.png'])
+const NOT_APP_FILES = new Set(['sw.js', 'robots.txt', 'sitemap.xml', 'llms.txt', 'llms-full.txt', 'og-v2.png'])
 
 /** Writes dist/sw.js: precache list = every app file in dist, cache version = hash of their contents. */
 function writeServiceWorker() {

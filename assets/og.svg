@@ -1,17 +1,34 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
-  <defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b3247"/><stop offset="1" stop-color="#062435"/></linearGradient></defs>
-  <rect width="1200" height="630" fill="url(#bg)"/>
-  <g transform="translate(52 62) scale(0.36)"><g transform="translate(15 6)">
-    <path d="M116,104 V408 H210 L228,356 H260 L278,304 H322 L340,252 H396 A148,148 0 0 0 248,104 Z" fill="none" stroke="#eaf6fb" stroke-width="36" stroke-linejoin="round" stroke-linecap="round"/>
-    <path d="M134,104 H248" fill="none" stroke="#39d98a" stroke-width="36" stroke-linecap="butt"/>
-  </g></g>
-  <text x="250" y="205" font-family="Avenir Next Condensed, Arial Narrow, Helvetica Neue, Arial, sans-serif" font-weight="700" font-size="124" fill="#eaf6fb">Decorum</text>
-  <text font-family="Avenir Next, Helvetica Neue, Arial, sans-serif" font-size="40" fill="#c9dde6">
-    <tspan x="92" y="330">How long can you stay at depth so that every</tspan>
-    <tspan x="92" y="384">cylinder keeps its reserve, even after a gas failure?</tspan>
-  </text>
-  <text x="92" y="470" font-family="Avenir Next, Helvetica Neue, Arial, sans-serif" font-size="30" fill="#93b6c6">Max bottom time · turn pressure · TTS · ZHL-16C + GF · works offline</text>
-  <rect x="92" y="528" width="1016" height="2" fill="#1d4a61"/>
-  <text x="92" y="578" font-family="Avenir Next Condensed, Arial Narrow, Helvetica Neue, Arial, sans-serif" font-weight="600" font-size="36" fill="#39d98a">decorum.computer</text>
-  <text x="1108" y="578" text-anchor="end" font-family="Avenir Next, Helvetica Neue, Arial, sans-serif" font-size="26" fill="#93b6c6">free · open source</text>
+  <!-- Social card (og-v2.png). Lockup, one-line description, four result tiles with example values, footer line.
+       Font: Barlow Condensed, not a local font. Render it through an HTML wrapper that loads the web font. -->
+  <rect width="1200" height="630" fill="#062435"/>
+  <g transform="translate(80 64) scale(0.33) translate(-110 -89)"><g transform="translate(15 6)"><path d="M116,104 V408 H210 L228,356 H260 L278,304 H322 L340,252 H396 A148,148 0 0 0 248,104 Z" fill="none" stroke="#eaf6fb" stroke-width="36" stroke-linejoin="round" stroke-linecap="round"/><path d="M134,104 H248" fill="none" stroke="#39d98a" stroke-width="36" stroke-linecap="butt"/></g></g>
+  <text x="214" y="168" font-family="Barlow Condensed, Arial Narrow, sans-serif" font-weight="700" font-size="124" letter-spacing="1" fill="#eaf6fb">Decorum</text>
+  <text x="80" y="296" font-family="Barlow Condensed, Arial Narrow, sans-serif" font-weight="600" font-size="58" fill="#eaf6fb">Gas planner for sidemount and stage diving</text>
+  <text x="80" y="346" font-family="Barlow Condensed, Arial Narrow, sans-serif" font-weight="500" font-size="36" fill="#93b6c6">Every cylinder keeps its reserve, even after a gas failure.</text>
+  <g font-family="Barlow Condensed, Arial Narrow, sans-serif">
+    <g transform="translate(80 398)">
+      <rect width="253" height="130" rx="14" fill="#0b3247"/><rect x="0" y="0" width="6" height="130" rx="3" fill="#39d98a"/>
+      <text x="28" y="40" font-weight="500" font-size="26" fill="#93b6c6" letter-spacing="1">MAX BOTTOM TIME *</text>
+      <text x="28" y="104" font-weight="700" font-size="68" fill="#eaf6fb">42 <tspan font-size="34" fill="#93b6c6">min</tspan></text>
+    </g>
+    <g transform="translate(351 398)">
+      <rect width="253" height="130" rx="14" fill="#0b3247"/>
+      <text x="28" y="40" font-weight="500" font-size="26" fill="#93b6c6" letter-spacing="1">TURN PRESSURE *</text>
+      <text x="28" y="104" font-weight="700" font-size="68" fill="#eaf6fb">118 <tspan font-size="34" fill="#93b6c6">bar</tspan></text>
+    </g>
+    <g transform="translate(622 398)">
+      <rect width="253" height="130" rx="14" fill="#0b3247"/>
+      <text x="28" y="40" font-weight="500" font-size="26" fill="#93b6c6" letter-spacing="1">TTS AT TURN *</text>
+      <text x="28" y="104" font-weight="700" font-size="68" fill="#eaf6fb">36 <tspan font-size="34" fill="#93b6c6">min</tspan></text>
+    </g>
+    <g transform="translate(893 398)">
+      <rect width="227" height="130" rx="14" fill="#0b3247"/>
+      <text x="28" y="40" font-weight="500" font-size="26" fill="#93b6c6" letter-spacing="1">LIMITED BY *</text>
+      <text x="28" y="90" font-weight="700" font-size="36" fill="#f5d33f">Lost deco gas</text>
+    </g>
+    <text x="1120" y="382" text-anchor="end" font-weight="500" font-size="24" fill="#93b6c6">* example values</text>
+    <text x="80" y="592" font-weight="600" font-size="36" fill="#39d98a">decorum.computer</text>
+    <text x="1120" y="592" text-anchor="end" font-weight="500" font-size="30" fill="#93b6c6">Free · open source · works offline</text>
+  </g>
 </svg>

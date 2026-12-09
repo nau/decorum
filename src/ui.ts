@@ -554,19 +554,22 @@ function renderHeadline(atMax: ScenarioResult[]): void {
     return
   }
 
-  const turn = backIndices()
-    .map((i) => fmtP(normal.turnPressures[i]))
-    .join('/')
+  const turns = backIndices().map((i) => fmtP(normal.turnPressures[i]))
+  const same = turns.every((t) => t === turns[0])
+  // Three or four equal pressures do not fit in the strip or in the mini bar: show the value once.
+  const turn = same && turns.length > 2 ? `${turns[0]} ×${turns.length}` : turns.join('/')
   const tts = fmtMin(normal.tts)
   const rt = fmtMin(normal.runtime)
   set('bt-big', String(solution.maxBT))
   set('r-tts', tts)
   set('r-rt', rt)
   $('r-turn').innerHTML = turn.replace(/\//g, '/<wbr>')
+  // Three or four different pressures do not fit on one line of the mini bar: two lines of two.
+  const miniTurn = turns.length > 2 && !same ? `${turns.slice(0, 2).join('/')}/<br>${turns.slice(2).join('/')}` : turn
   const miniCell = (label: string, value: string, cls = ''): string =>
     `<div><div class="lab">${label}</div><div class="val ${cls}">${value}</div></div>`
   $('mini-vals').innerHTML =
-    miniCell('BT', String(solution.maxBT), 'ok') + miniCell('TTS', tts) + miniCell('RT', rt) + miniCell(`Turn, ${unit('pressure')}`, turn)
+    miniCell('BT', String(solution.maxBT), 'ok') + miniCell('TTS', tts) + miniCell('RT', rt) + miniCell(`Turn, ${unit('pressure')}`, miniTurn, turns.length > 2 && !same ? 'two' : '')
   const b = solution.bottleneck
   limit.className = ''
   limit.innerHTML = b
@@ -722,7 +725,15 @@ function drawChartCursor(): void {
   }
   const bt = point.bt
   let results = cursorPlans.get(bt)
-  if (!results) cursorPlans.set(bt, (results = planAt(state.cylinders, state.settings, bt)))
+  if (!results) {
+    // The cursor can reach a bottom time at which a stop never ends: planAt throws there. No readout then.
+    try {
+      results = planAt(state.cylinders, state.settings, bt)
+    } catch {
+      results = []
+    }
+    cursorPlans.set(bt, results)
+  }
   const pf = factor(state.units, 'pressure')
   g.innerHTML = `<line x1="${geo.X(bt)}" x2="${geo.X(bt)}" y1="${geo.top}" y2="${geo.bottom}" stroke="#eaf6fb" stroke-opacity=".7"/>` +
     geo.kinds
@@ -944,10 +955,13 @@ function drawProfile(): void {
     [...new Map(others.map((r) => [r.kind, r])).values()].map((r) => `<span><i style="background:repeating-linear-gradient(90deg,${FAMILY[r.kind].colour} 0 5px,transparent 5px 8px)"></i>${FAMILY[r.kind].label}</span>`).join('')
 }
 
-function renderPlan(results: ScenarioResult[], bt: number): void {
+/** Upper end of the bottom time slider. */
+const sliderMax = (lo: number, maxBT: number | null): number => Math.min(MAX_BT, Math.max(lo + 10, (maxBT ?? lo) + 15))
+
+function renderPlan(results: ScenarioResult[], bt: number, error: string): void {
   const slider = $<HTMLInputElement>('bt')
   const lo = solution.minBT
-  const hi = Math.min(MAX_BT, Math.max(lo + 10, (solution.maxBT ?? lo) + 15))
+  const hi = sliderMax(lo, solution.maxBT)
   slider.min = String(lo)
   slider.max = String(hi)
   slider.value = String(bt)
@@ -960,9 +974,13 @@ function renderPlan(results: ScenarioResult[], bt: number): void {
   $('sc-unit').textContent = unit('pressure')
 
   const normal = results.find((r) => r.kind === 'normal')
+  const copy = $<HTMLButtonElement>('copy')
+  copy.disabled = !normal
   if (!normal) {
-    $('schedule').innerHTML = ''
+    // No plan: nothing of an earlier plan may stay on the page, least of all in the wet notes.
+    $('schedule').innerHTML = `<p class="err">${esc(error || 'No plan.')}</p>`
     $('scenarios').innerHTML = ''
+    $('notes').textContent = 'No plan.'
     return
   }
 
@@ -1043,14 +1061,27 @@ function render(): void {
   const max = solution.maxBT
   const atMax = max !== null ? planAt(state.cylinders, state.settings, max) : []
   const lo = minBottomTime(state.settings)
+  // A chosen bottom time from another depth can be far outside this dive: follow the max again.
+  if (state.planBT !== null && (state.planBT < lo || state.planBT > sliderMax(lo, max))) state.planBT = null
   const planBT = clamp(state.planBT ?? max ?? lo, lo, MAX_BT)
-  const atPlan = planBT === max ? atMax : planAt(state.cylinders, state.settings, planBT)
+  let atPlan = atMax
+  let planError = ''
+  if (planBT !== max) {
+    // planAt throws when a stop never clears (for example air at 6 m with a low GF High). Without this catch
+    // the render stops and the page keeps the numbers of the previous dive.
+    try {
+      atPlan = planAt(state.cylinders, state.settings, planBT)
+    } catch {
+      atPlan = []
+      planError = `No plan for a bottom time of ${planBT} min: a deco stop does not end (outside the model).`
+    }
+  }
 
   renderHeadline(atMax)
   renderRack(atMax.find((r) => r.kind === 'normal'))
   renderSettings()
   drawChart()
-  renderPlan(atPlan, planBT)
+  renderPlan(atPlan, planBT, planError || solution.errors.join(' '))
   $('warn').innerHTML = solution.warnings.map((w) => `<p>${esc(w)}</p>`).join('')
 }
 
