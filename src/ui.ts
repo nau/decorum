@@ -343,7 +343,7 @@ interface Param {
 
 const PARAMS: readonly Param[] = [
   { key: 'depth', label: 'Depth', unit: 'm', min: 10, max: 70, step: 1, q: 'depth', imp: { step: 5 } },
-  { key: 'reserve', label: 'Reserve per cylinder', unit: 'bar', min: 0, max: 100, step: 5, q: 'pressure', imp: { step: 50 } },
+  { key: 'reserve', label: 'Reserve', unit: 'bar', min: 0, max: 100, step: 5, q: 'pressure', imp: { step: 50 } },
   { key: 'gfLow', label: 'GF Low', unit: '%', min: 10, max: 100, step: 5 },
   { key: 'gfHigh', label: 'GF High', unit: '%', min: 40, max: 100, step: 5 },
   { key: 'rmvBottom', label: 'RMV bottom', unit: 'L/min', min: 8, max: 40, step: 1, q: 'rmv', imp: { step: 0.02, digits: 2 } },
@@ -391,7 +391,7 @@ function buildSettings(): void {
     const p = SETTINGS.find((x) => x.key === key)!
     return `
     <div class="param">
-      <span class="pl">${p.label}</span>
+      <span class="pl">${p.label}, <span id="u-${p.key}"></span></span>
       <div class="step">
         <button type="button" data-k="${p.key}" data-d="-1" aria-label="${p.label}: decrease">−</button>
         <output id="v-${p.key}"></output>
@@ -507,7 +507,8 @@ function sanitize(st: State): void {
 function renderSettings(): void {
   for (const p of SETTINGS) {
     const u = paramUnits(p)
-    $(`v-${p.key}`).innerHTML = `${(state.settings[p.key] * u.f).toFixed(u.digits)}<small> ${u.unit}</small>`
+    $(`v-${p.key}`).textContent = (state.settings[p.key] * u.f).toFixed(u.digits)
+    $(`u-${p.key}`).textContent = u.unit
   }
   $('ls3').textContent = `${fmtStop(3)} ${unit('depth')}`
   $('ls6').textContent = `${fmtStop(6)} ${unit('depth')}`

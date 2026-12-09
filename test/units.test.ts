@@ -15,7 +15,7 @@ describe('unit conversion', () => {
   // A planner that only swaps the label shows "15 cu ft/min" here (Submersion issue 1823).
   it('converts RMV, not only its label', () => {
     expect(toDisplay('imperial', 'rmv', 15)).toBeCloseTo(0.53, 2)
-    expect(unitLabel('imperial', 'rmv')).toBe('cu ft/min')
+    expect(unitLabel('imperial', 'rmv')).toBe('cuft/min')
   })
 
   it('leaves metric values unchanged and inverts the conversion', () => {

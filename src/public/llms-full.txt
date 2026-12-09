@@ -125,7 +125,7 @@ Decorum puts GF Low at the first stop. Subsurface and GasPlanner put GF Low at t
 
 ### Does Decorum support imperial units?
 
-Yes. Settings has a Metric / Imperial switch. Imperial shows feet, psi, cubic feet and cu ft/min. The calculation stays metric: the stops are on the 3 m grid, and Decorum shows them as 10 ft, 20 ft, 30 ft. On a first visit, Decorum selects imperial for a browser with a US language (for example en-US). A plan link holds metric values, so each diver sees the same plan in their own units.
+Yes. Settings has a Metric / Imperial switch. Imperial shows feet, psi, cubic feet and cuft/min. The calculation stays metric: the stops are on the 3 m grid, and Decorum shows them as 10 ft, 20 ft, 30 ft. On a first visit, Decorum selects imperial for a browser with a US language (for example en-US). A plan link holds metric values, so each diver sees the same plan in their own units.
 
 ### Is Decorum free, and does it work offline?
 

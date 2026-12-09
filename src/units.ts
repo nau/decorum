@@ -25,7 +25,7 @@ const FACTOR: Record<Quantity, number> = {
 
 const LABEL: Record<UnitSystem, Record<Quantity, string>> = {
   metric: { depth: 'm', rate: 'm/min', pressure: 'bar', volume: 'L', rmv: 'L/min' },
-  imperial: { depth: 'ft', rate: 'ft/min', pressure: 'psi', volume: 'cu ft', rmv: 'cu ft/min' },
+  imperial: { depth: 'ft', rate: 'ft/min', pressure: 'psi', volume: 'cuft', rmv: 'cuft/min' },
 }
 
 /** Multiply a metric value by this to get the displayed value. */
