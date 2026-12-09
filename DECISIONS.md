@@ -343,7 +343,37 @@ The eight dives of the manual check with the new rule, runtime in minutes:
 
 Decorum is within 0.6 min of Subsurface in all 8 dives, and within 2 min of the Perdix. The stops of dive 2 are
 now 15:1 12:3 9:4 6:6 3:16, against 15:2 12:3 9:4 6:6 3:18 on the Perdix. The 2 min at the last stop of the
-Perdix are not explained.
+Perdix are not explained (see the next section).
+
+### What is known about the Perdix planner
+
+From the Perdix 2 manual (Technical Modes, Rev B) and the release notes (v99), read on 2026-12-09:
+
+- The model is ZHL-16C with gradient factors. The code is Shearwater's own.
+- The bottom time includes the descent. The release notes say so (section of v53).
+- "Deco" is the runtime minus the bottom time. It includes the ascent to the first stop, shown as whole minutes.
+  Dive 2: 25 (bottom) + 3 (ascent) + 33 (stops) = 61, and 61 − 25 = 36. This answers finding 4 of the stop list
+  above: the stop minutes do not include travel.
+- Descent 18 m/min, ascent 10 m/min. Stops are whole minutes. Salt water is 1030 kg/m³.
+- The surface pressure is the lowest pressure of the 10 minutes before the dive, not 1013 mbar.
+
+Not public: where GF Low applies (the first stop or the deepest ceiling), compartment 1 or 1b, and the water
+vapour pressure. No audit of the Shearwater code was found.
+
+The 3 m stop of dive 2 is 18 min on the Perdix and 16 min in Decorum and in Subsurface. Causes that were tested
+in a copy of Decorum and rejected, with the 3 m stop of dive 2 that each one gives:
+
+| Cause | 3 m stop, min | Why it is rejected |
+|---|---|---|
+| Surface pressure of the unit (it showed 1023 mbar) | 15 | A higher surface pressure makes the stop shorter. |
+| Water vapour 0.0567 bar | 16 | No change at this stop. |
+| Water vapour 0.0493 bar | 16 | No change at this stop. |
+| Compartment 1 with a half-time of 4 min | 16 | No change. |
+| a-values of ZHL-16B | 12 | The stop gets shorter. |
+| Tissue loading of earlier dives | – | The unit was last in the water 5 days before: about 11 half-times of the slowest compartment. |
+
+No single constant explains all eight dives: dive 4 stays 1.5 min longer in Decorum than on the Perdix in each
+variant. The cause is a rule of the Perdix planner that is not public. The search stops here.
 
 ### Consequences
 
@@ -361,6 +391,8 @@ Perdix are not explained.
 - E. C. Baker, "Understanding M-values", Immersed 3(3), 1998
 - Shearwater Perdix 2, Technical Modes Operating Instructions, section "Deco Planner":
   https://cdn.shopify.com/s/files/1/0838/3732/1530/files/Perdix-2_Technical_Manual_RevB.pdf
+- Shearwater Perdix 2 release notes, v99:
+  https://cdn.shopify.com/s/files/1/0838/3732/1530/files/Perdix-2-Release-Notes-v99-English_1.pdf
 - Subsurface, `core/deco.cpp` (`tissue_tolerance_calc`) and `core/planner.cpp` (`trial_ascent`), commit `28ad7132`:
   https://github.com/subsurface/subsurface/blob/28ad7132d2283a3fc06872de6526bc19c077d203/core/deco.cpp
 - The references of ADR 1
