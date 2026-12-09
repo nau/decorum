@@ -81,9 +81,9 @@ Default cylinders: two AL80 with air at 200 bar (on), one AL80 with EAN32 and on
 
 ## Checked against
 
-The ZHL-16C coefficients, the water vapour pressure and the GF99/SurfGF formulas are the same as in Subsurface (https://github.com/subsurface/subsurface) and GasPlanner (https://github.com/jirkapok/GasPlanner). The tests (https://github.com/nau/decorum/tree/main/test) include reference plans from GasPlanner and the 16 min no-stop limit at 30 m on air (GF 100/100).
+The ZHL-16C coefficients, the water vapour pressure and the GF99/SurfGF formulas are the same as in Subsurface (https://github.com/subsurface/subsurface) and GasPlanner (https://github.com/jirkapok/GasPlanner). The tests (https://github.com/nau/decorum/tree/main/test) compare Decorum with 1,942 dives planned by Subsurface. They also include reference plans from GasPlanner and the 16 min no-stop limit at 30 m on air (GF 100/100).
 
-One difference is known: Decorum uses the gradient factor rule of Erik Baker, with GF Low at the first stop. GasPlanner uses a stricter rule for each compartment, so its plans are longer. With GF 40/85 and a deco gas, the GasPlanner runtime is usually less than 1 min longer, and up to 6 min longer (60 m for 30 min on air and oxygen: 105 min against 111 min). On long air-only dives with a low GF, the difference can be more than 20 min. Subsurface was not measured.
+One difference is known: Decorum uses the gradient factor rule of Erik Baker, with GF Low at the first stop. Subsurface puts GF Low at the deepest ceiling of the dive. Decorum was compared with Subsurface 6.0.5504 on 185,328 dives: 30–70 m, 10–60 min, GF Low 35–60, GF High 70–95, air with one deco gas. For the usual gases (no deco gas, EAN50, EAN80, oxygen) and a runtime under 60 min, the runtimes differ by 1 min or less in 89 % of the dives, and by 3.6 min at most. For 1–2 hours, the Decorum plan is 1 min shorter (median), and 87 % of the dives are within 3 min. For 2–4 hours it is 3.3 min shorter (median). With GF Low equal to GF High, the two planners agree within 1 min in more than 90 % of the dives under 2 hours, so the GF Low rule is the cause. The first stop of Decorum is at the same depth as in Subsurface, or deeper, in all dives but 6.
 
 ## Not modelled
 
@@ -121,7 +121,7 @@ Bühlmann ZHL-16C with gradient factors, for nitrogen only. It plans open-circui
 
 ### Why is the TTS different from Subsurface or GasPlanner?
 
-Decorum uses the gradient factor rule of Erik Baker, with GF Low at the first stop. GasPlanner uses a stricter rule for each compartment, so its plans are longer. With GF 40/85 and a deco gas, the GasPlanner runtime is usually less than 1 min longer, and up to 6 min longer on long dives. On long air-only dives with a low GF, the difference can be more than 20 min. Subsurface was not measured; expect a difference of the same kind. The ZHL-16C coefficients and the water vapour pressure are the same.
+Decorum uses the gradient factor rule of Erik Baker, with GF Low at the first stop. Subsurface puts GF Low at the deepest ceiling of the dive, and GasPlanner uses the Subsurface rule. Decorum was compared with Subsurface 6.0 on 185,328 dives (30–70 m, 10–60 min). With no deco gas, EAN50, EAN80 or oxygen, and a runtime under 60 min, the two runtimes differ by 1 min or less in 89 % of the dives, and by 3.6 min at most. On longer decompressions the Decorum plan is usually shorter: by 1 min (median) for a runtime of 1–2 hours, and by 3.3 min for 2–4 hours. The difference grows as GF Low goes down. With GF Low equal to GF High, it almost disappears. The ZHL-16C coefficients and the water vapour pressure are the same.
 
 ### Does Decorum support imperial units?
 

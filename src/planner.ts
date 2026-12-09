@@ -12,9 +12,9 @@
  *    balanced by pressure drop (sidemount alternation).
  *  - On the ascent the richest available mix is breathed from its switch depth: the MOD at the deco ppO2
  *    limit, rounded down to the 3 m grid with a 0.3 m tolerance (O2 at 6 m), then an optional switch stop.
- *  - One GF line for all compartments, with GF Low at the first stop on the 3 m grid (Baker). GasPlanner uses a
- *    stricter rule for each compartment, so its plans are longer (measured): under 1 min typically at GF 40/85
- *    with a deco gas, up to 6 min there, and 20 min or more on long air-only dives with a low GF.
+ *  - One GF line for all compartments, with GF Low at the first stop on the 3 m grid (Baker). Subsurface puts
+ *    GF Low at the deepest ceiling. Measured against Subsurface 6.0.5504 (usual deco gases): within 1 min in
+ *    89 % of the dives with a runtime under 60 min; a median of 1 min shorter for 1–2 hours. See DECISIONS.md, ADR 2.
  *  - Lost deco gas: the cylinder is unavailable for the whole ascent (planning assumption).
  *  - Lost bottom-gas cylinder: lost at the worst moment – at the end of the bottom phase – followed by a
  *    problem-solving period at depth on the stress RMV; its contents are gone.
@@ -505,6 +505,13 @@ export function planAt(cyls: Cylinder[], s: Settings, bt: number): ScenarioResul
   const { errors, bottom } = analyse(cyls, s)
   if (errors.length) return []
   return scenarioSpecs(cyls, bottom, s).map((spec) => runScenario(cyls, bottom, s, bt, spec, true))
+}
+
+/** The normal plan alone: for the tests and for the comparison with other planners. `record` adds the samples. */
+export function planNormal(cyls: Cylinder[], s: Settings, bt: number, record = false): ScenarioResult | null {
+  const { errors, bottom } = analyse(cyls, s)
+  if (errors.length) return null
+  return runScenario(cyls, bottom, s, bt, scenarioSpecs(cyls, bottom, s)[0], record)
 }
 
 /** Shortest meaningful bottom time: the descent itself, rounded up to a whole minute. */

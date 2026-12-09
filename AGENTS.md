@@ -10,6 +10,8 @@
 - Any change to deco or gas logic needs a test in `test/` with a reference number and where it came from.
 - Keep `README.md` up to date in the same commit: a change to the algorithm, an input, an output, a scenario, a limit, a control or the file layout changes the README too. `src/public/llms.txt` and `llms-full.txt` carry the same description for crawlers; update them with it.
 - The social card is `assets/og.svg` → `src/public/og-v2.png`. After a change to the card, give the PNG a new file name (platforms cache the old one) and update the `og:image`, `twitter:image` and JSON-LD `image` tags and `NOT_APP_FILES` in `build.mjs`.
+- `DECISIONS.md` holds the decision records (ADR style): the reference planner (Subsurface), the GF rule, the test layers. A new decision of that kind gets a record there, with its sources. Do not state a number about another planner that was not measured.
+- A change to the deco logic that moves runtimes: update the limits in `test/oracle.test.ts` and the tables in `DECISIONS.md` in the same commit. The Subsurface study runs by hand (`scripts/oracle/`, Docker); `npm run check` uses only the committed sample.
 - UI text is English. Mobile first: cylinders use pointer events with `touch-action: none`.
 - Commits: conventional style (feat:, fix:, refactor:, test:, docs:, chore:), no AI attribution lines.
 

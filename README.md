@@ -78,20 +78,28 @@ With only one bottom-gas cylinder there is no redundancy. Decorum shows a warnin
 
 ## Checked against
 
-- The tissue maths agree with [DecoTengu](https://github.com/wrobell/decotengu) to 1e-9 bar.
-- The ZHL-16C coefficients, the water vapour pressure and the GF99 / SurfGF formulas are the same as in
-  [Subsurface](https://github.com/subsurface/subsurface) and [GasPlanner](https://github.com/jirkapok/GasPlanner).
-- The tests include reference plans from GasPlanner and the 16 min no-stop limit at 30 m on air (GF 100/100).
+- The reference planner is [Subsurface](https://github.com/subsurface/subsurface). [DECISIONS.md](DECISIONS.md)
+  says why, and how the comparison runs.
+- The ZHL-16C coefficients, the water vapour pressure and the GF99 / SurfGF formulas are the same as in Subsurface.
+- Decorum was compared with Subsurface 6.0.5504 on 185,328 dives: 30–70 m, bottom time 10–60 min, GF Low 35–60,
+  GF High 70–95, air with one deco gas (O₂ 22–100 %) or none, last stop 3 m and 6 m.
 
-One difference is known. Decorum uses Baker's GF rule with GF Low at the first stop. GasPlanner uses a stricter rule
-for each compartment, so its plans are longer (Subsurface was not measured):
+One difference is known. Decorum uses Baker's GF rule with GF Low at the first stop. Subsurface puts GF Low at the
+deepest ceiling of the dive. The Decorum plan is usually a little shorter, and more so with a low GF Low:
 
-| Dive | Decorum runtime is shorter than GasPlanner by |
-|---|---|
-| GF 100/100 | 0.7 min at most |
-| GF 40/85 with a deco gas | 0.6 min (median), 5.6 min at most (60 m / 30 min, air + O₂: 105 min against 110.6 min) |
-| GF 40/85, air only | 7.6 min at most |
-| GF 30/70, air only | 21.6 min at most (60 m / 30 min: 328 min against 349.6 min) |
+| Subsurface runtime | Decorum − Subsurface, median | 90 % of the dives | Within 1 min | Within 3 min |
+|---|---|---|---|---|
+| under 60 min | 0.0 min | −1.5 … +1.0 min | 89 % | 100 % |
+| 60–120 min | −1.0 min | −4.2 … +0.6 min | 50 % | 87 % |
+| 120–240 min | −3.3 min | −10.2 … +0.2 min | 19 % | 46 % |
+| 240 min and more | −8.6 min | −25.9 … 0.0 min | 5 % | 16 % |
+
+The table is for the usual gases: no deco gas, EAN50, EAN80 or oxygen (28,203 dives). With all mixes of the grid
+the agreement is closer. With GF Low equal to GF High the two planners agree within 1 min in more than 90 % of the
+dives under 2 hours, so the GF Low rule is the cause of the difference.
+
+The first stop of Decorum is at the same depth as in Subsurface in 77 % of the dives, and deeper in 23 %.
+The check against a Shearwater Perdix is open (DECISIONS.md, ADR 2).
 
 ## Limits
 
@@ -138,9 +146,12 @@ Each push to `main` deploys to GitHub Pages.
 | `src/sw.js` | Service worker for offline use |
 | `src/public/` | Static files copied to `dist/`: manifest, icons, social card, `robots.txt`, `sitemap.xml`, `llms.txt`, `llms-full.txt` |
 | `assets/` | Sources of the logo and the social card (`og.svg`) |
-| `test/` | Model checks with reference numbers (`planner.test.ts`), units, plan link, install hint, FAQ copies |
+| `test/` | Model checks with reference numbers (`planner.test.ts`), Subsurface sample (`oracle.test.ts`), property tests (`properties.test.ts`), units, plan link, install hint, FAQ copies |
+| `scripts/oracle/` | The comparison grid, the Subsurface driver (built with nix in Docker) and the statistics |
+| `DECISIONS.md` | Decision records: reference planner, GF rule, test layers |
 
-A change to the deco or gas logic needs a test with a reference number and its source.
+A change to the deco or gas logic needs a test with a reference number and its source. If it moves the runtimes,
+update the limits in `test/oracle.test.ts` and the tables in `DECISIONS.md` in the same commit.
 
 ## License
 
