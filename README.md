@@ -145,6 +145,8 @@ without the part after `#`, the referrer, the page title, the screen size, the l
 one event, `plan-changed`, at the first change of the plan after the page opens. It does not get the plan.
 An ad blocker stops the count. Use without a network is not counted.
 
+The Umami script is the only file that the page loads from another server. The fonts come from the site itself.
+
 ## Development
 
 ```sh
@@ -167,7 +169,7 @@ Each push to `main` deploys to GitHub Pages.
 | `src/ui.ts` | Rendering, gestures, settings, graphs, persistence (localStorage) |
 | `src/index.html` | Template and styles; the bundle is inlined at `/*__APP__*/` |
 | `src/sw.js` | Service worker for offline use |
-| `src/public/` | Static files copied to `dist/`: manifest, icons, social card, `robots.txt`, `sitemap.xml`, `llms.txt`, `llms-full.txt` |
+| `src/public/` | Static files copied to `dist/`: manifest, icons, fonts (Barlow, SIL Open Font License in `barlow-OFL.txt`), social card, `robots.txt`, `sitemap.xml`, `llms.txt`, `llms-full.txt` |
 | `assets/` | Sources of the logo and the social card (`og.svg`) |
 | `test/` | Model checks with reference numbers (`planner.test.ts`), Subsurface sample (`oracle.test.ts`), property tests (`properties.test.ts`), units, plan link, install hint, FAQ copies |
 | `scripts/oracle/` | The comparison grid, the Subsurface driver (built with nix in Docker) and the statistics |

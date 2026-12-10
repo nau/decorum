@@ -33,7 +33,7 @@ const inlineIntoHtml = {
  * the app does not need them offline, a missing one (og-v2.png) must not fail the worker install, and a text edit
  * in llms.txt must not make every installed app reload.
  */
-const NOT_APP_FILES = new Set(['sw.js', 'robots.txt', 'sitemap.xml', 'llms.txt', 'llms-full.txt', 'og-v2.png'])
+const NOT_APP_FILES = new Set(['sw.js', 'robots.txt', 'sitemap.xml', 'llms.txt', 'llms-full.txt', 'og-v2.png', 'barlow-OFL.txt'])
 
 /**
  * The version in the page footer: date and short hash of the last commit that changed an app file, for example
