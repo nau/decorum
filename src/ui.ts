@@ -649,8 +649,8 @@ function setupKeys(): void {
   })
   document.addEventListener('keydown', (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return
-    const t = e.target as HTMLElement
-    if (t.closest('input, textarea, select, [contenteditable]')) return
+    // The target is not always an element: a key event sent to the document itself has no closest().
+    if (e.target instanceof Element && e.target.closest('input, textarea, select, [contenteditable]')) return
     if (dialog.open) {
       if (e.key === '?') dialog.close()
       return
