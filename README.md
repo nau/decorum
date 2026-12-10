@@ -147,6 +147,9 @@ An ad blocker stops the count. Use without a network is not counted.
 
 The Umami script is the only file that the page loads from another server. The fonts come from the site itself.
 
+"Report a problem" opens the new-issue page of GitHub with the version and the plan link in its address. GitHub gets
+them at the click. The issue is public only after you submit it.
+
 ## Development
 
 ```sh
