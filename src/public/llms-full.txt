@@ -5,7 +5,7 @@
 - URL: https://decorum.computer/
 - Author: Alexander Nemish (https://github.com/nau)
 - Source code: https://github.com/nau/decorum (TypeScript, no runtime dependencies)
-- License: Apache 2.0. Price: free. No account, no cookies. Visits are counted with GoatCounter; the plan is not sent.
+- License: Apache 2.0. Price: free. No account, no cookies. Visits are counted with Umami; the plan is not sent.
 - Contact: contact@decorum.computer
 - Form: one static web page. It works offline after the first visit and can be added to the home screen of a phone (iPhone Safari: Share → Add to Home Screen; Android Chrome: menu → Install app).
 - Units: metric (metres, bar, litres at the surface) or imperial (feet, psi, cubic feet). The calculation is metric. Salt water.
@@ -129,7 +129,7 @@ Yes. Settings has a Metric / Imperial switch. Imperial shows feet, psi, cubic fe
 
 ### Is Decorum free, and does it work offline?
 
-Yes. Decorum is free and open source under the Apache 2.0 license. It needs no account and sets no cookies. It counts visits with GoatCounter; the plan stays on your device. It is one web page: after the first visit it works offline, and you can add it to the home screen of a phone.
+Yes. Decorum is free and open source under the Apache 2.0 license. It needs no account and sets no cookies. It counts visits with Umami; the plan stays on your device. It is one web page: after the first visit it works offline, and you can add it to the home screen of a phone.
 
 ### Can I use Decorum as my only dive planner?
 

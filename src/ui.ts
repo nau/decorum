@@ -1116,17 +1116,17 @@ function wetnotes(results: ScenarioResult[], bt: number): string {
 let frame = 0
 
 /**
- * Visitor count (GoatCounter, the script tag in index.html): one event for the first change of the plan after the page
+ * Visitor count (Umami, the script tag in index.html): one event for the first change of the plan after the page
  * opens, so "opened the page" and "made a plan" are two numbers. Only the event name goes out, never the plan.
- * The script is absent offline, with an ad blocker, and on localhost it does not count: then this does nothing.
+ * The script is absent offline and with an ad blocker, and it counts only on decorum.computer: then this does nothing.
  */
 let useCounted = false
 function countUse(): void {
   if (useCounted) return
-  const gc = (window as Window & { goatcounter?: { count?: (vars: { path: string; title: string; event: boolean }) => void } }).goatcounter
-  if (!gc?.count) return // the script loads async: try again at the next change
+  const umami = (window as Window & { umami?: { track?: (event: string) => void } }).umami
+  if (!umami?.track) return // the script loads deferred: try again at the next change
   useCounted = true
-  gc.count({ path: 'plan-changed', title: 'Plan changed', event: true })
+  umami.track('plan-changed')
 }
 
 /** Apply a mutation, then recompute and repaint on the next animation frame (coalesces fast gestures). */

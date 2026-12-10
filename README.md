@@ -133,11 +133,10 @@ cylinder, `?` for the list of keys. They do nothing while the focus is in a text
 
 The plan stays on the device: in the browser storage and in the plan link, after the `#`. No account, no cookies.
 
-The page counts visits with [GoatCounter](https://www.goatcounter.com/) (open source, no cookies). GoatCounter gets
-the page address without the part after `#`, the referrer, the screen size and the browser. It also gets one event,
-`plan-changed`, at the first change of the plan after the page opens. It does not get the plan.
-An ad blocker stops the count. To stop it on one device, open `https://decorum.computer/#toggle-goatcounter` once.
-Use without a network is not counted.
+The page counts visits with [Umami](https://umami.is/) (open source, no cookies). Umami gets the page address
+without the part after `#`, the referrer, the page title, the screen size, the language and the browser. It also gets
+one event, `plan-changed`, at the first change of the plan after the page opens. It does not get the plan.
+An ad blocker stops the count. Use without a network is not counted.
 
 ## Development
 
