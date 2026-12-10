@@ -4,8 +4,15 @@ const CACHE = 'decorum-__VERSION__'
 const PRECACHE = __PRECACHE__
 
 // addAll is all-or-nothing: one 404 in PRECACHE fails the whole install, and the app is then not offline.
+// cache: 'reload' takes each file from the server, not from the HTTP cache of the browser. GitHub Pages lets the
+// browser keep a file for 10 minutes: without this, a worker installed soon after a deploy stores the old page
+// under the new cache name, and the app stays old until the next deploy.
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE).then((c) => c.addAll(PRECACHE)).then(() => self.skipWaiting()))
+  event.waitUntil(
+    caches.open(CACHE)
+      .then((c) => c.addAll(PRECACHE.map((url) => new Request(url, { cache: 'reload' }))))
+      .then(() => self.skipWaiting()),
+  )
 })
 
 self.addEventListener('activate', (event) => {
