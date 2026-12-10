@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { depthToPressure, loadSegment, surfaceTissues, toleratedPressure } from '../src/buhlmann'
-import { planAt, solve, type Cylinder, type Settings } from '../src/planner'
+import { DENSITY_MAX, DENSITY_RECOMMENDED, densestGas, gasDensity, overfilled, planAt, solve, type Cylinder, type Settings } from '../src/planner'
 
 const cyl = (typeId: string, o2: number, pressure: number, active = true): Cylinder => ({ typeId, o2, pressure, active })
 
@@ -150,5 +150,57 @@ describe('samples of a plan', () => {
     const plan = planAt(rack, rosalie, sol.maxBT! + 1).reduce((a, b) => (b.margin < a.margin ? b : a))
     expect(plan.margin).toBe(sol.bottleneck!.margin)
     expect(plan.tts).toBe(sol.bottleneck!.tts)
+  })
+})
+
+describe('gas density', () => {
+  // Reference: DAN, "Performance Under Pressure" (https://dan.org/alert-diver/article/performance-under-pressure/):
+  // air is about 1.293 g/L at 1 ATA and about 5.17 g/L at 4 ATA; EAN32 at 110 fsw is 5.6 g/L.
+  // Decorum has no argon in air, so its values are about 0.4 % lower.
+  it('gives the densities of the DAN article', () => {
+    expect(gasDensity(0.21, 0)).toBeCloseTo(1.293, 1)
+    expect(gasDensity(0.21, (3 * 1.01325) / 0.10101)).toBeCloseTo(5.17, 1) // 4 ATA in salt water
+    expect(gasDensity(0.32, 110 * 0.3048)).toBeCloseTo(5.6, 0)
+  })
+
+  it('uses the limits of Anthony and Mitchell (2016): 5.2 g/L recommended, 6.2 g/L at most', () => {
+    expect(DENSITY_RECOMMENDED).toBe(5.2)
+    expect(DENSITY_MAX).toBe(6.2)
+    // Air passes the recommended limit near 30 m and the maximum near 38 m.
+    expect(gasDensity(0.21, 30)).toBeLessThan(DENSITY_RECOMMENDED)
+    expect(gasDensity(0.21, 31)).toBeGreaterThan(DENSITY_RECOMMENDED)
+    expect(gasDensity(0.21, 38)).toBeLessThan(DENSITY_MAX)
+    expect(gasDensity(0.21, 39)).toBeGreaterThan(DENSITY_MAX)
+  })
+
+  it('finds the densest gas: bottom gas at the planned depth, deco gas at its switch depth', () => {
+    const s = { depth: 45, ppO2Bottom: 1.4, ppO2Deco: 1.6 } as Settings
+    const c = (o2: number, active = true): Cylinder => ({ typeId: 'al80', o2, pressure: 200, active })
+    // Air at 45 m. EAN50 switches at 21 m and oxygen at 6 m, where both are less dense than air at 45 m.
+    const air = densestGas([c(21), c(50), c(100)], s)!
+    expect(air.index).toBe(0)
+    expect(air.depth).toBe(45)
+    expect(air.density).toBeCloseTo(gasDensity(0.21, 45), 12)
+    // EAN32 as a deco gas (bottom ppO2 limit 1.2) switches at 39 m (ppO2 1.6): denser there than air at 39 m.
+    const ean32 = densestGas([c(21), c(32)], { ...s, depth: 39, ppO2Bottom: 1.2 })!
+    expect(ean32.index).toBe(1)
+    expect(ean32.depth).toBe(39)
+    // A cylinder that is switched off does not count.
+    expect(densestGas([c(21), c(32, false)], { ...s, depth: 39, ppO2Bottom: 1.2 })!.index).toBe(0)
+    expect(densestGas([c(21, false)], s)).toBeNull()
+  })
+})
+
+describe('fill above the working pressure', () => {
+  const c = (typeId: string, pressure: number, active = true): Cylinder => ({ typeId, o2: 21, pressure, active })
+  it('flags a fill above the working pressure of the cylinder type', () => {
+    // Working pressures: AL80 207 bar (3000 psi), 12 L steel 232 bar.
+    expect(overfilled([c('al80', 200), c('al80', 210), c('s12', 232), c('s12', 240)])).toEqual([1, 3])
+  })
+  it('accepts an AL80 at 3000 psi (206.84 bar), its rated pressure', () => {
+    expect(overfilled([c('al80', 3000 / 14.5038)])).toEqual([])
+  })
+  it('ignores a cylinder that is switched off', () => {
+    expect(overfilled([c('al80', 300, false)])).toEqual([])
   })
 })

@@ -12,9 +12,13 @@ import { mod, switchDepth } from './buhlmann'
 import {
   CYLINDER_TYPES,
   cylinderType,
+  densestGas,
+  DENSITY_MAX,
+  DENSITY_RECOMMENDED,
   MAX_BT,
   minBottomTime,
   mixName,
+  overfilled,
   planAt,
   solve,
   type Cylinder,
@@ -1137,6 +1141,27 @@ function update(mutate: () => void, byDiver = true): void {
   if (!frame) frame = requestAnimationFrame(render)
 }
 
+/** Warnings about the gas itself, in the units on screen: gas density, and a fill above the working pressure. */
+function gasWarnings(): string[] {
+  const out: string[] = []
+  const worst = densestGas(state.cylinders, state.settings)
+  if (worst && worst.density > DENSITY_RECOMMENDED) {
+    const where = `#${worst.index + 1} ${mixName(state.cylinders[worst.index].o2)} at ${fmtDepth(worst.depth)} ${unit('depth')}`
+    const over = worst.density > DENSITY_MAX
+    out.push(
+      `Gas density: ${where} is ${worst.density.toFixed(1)} g/L. ` +
+        (over ? `This is above the maximum of ${DENSITY_MAX} g/L` : `This is above the recommended ${DENSITY_RECOMMENDED} g/L`) +
+        ': breathing is harder and CO₂ can build up. Decorum does not plan helium.',
+    )
+  }
+  for (const i of overfilled(state.cylinders)) {
+    const c = state.cylinders[i]
+    const type = cylinderType(c.typeId)
+    out.push(`#${i + 1} ${type.label}: the fill of ${fmtP(c.pressure)} ${unit('pressure')} is above the working pressure of this type, ${fmtP(type.workingPressure)} ${unit('pressure')}.`)
+  }
+  return out
+}
+
 function render(): void {
   frame = 0
   cursorPlans.clear()
@@ -1165,7 +1190,7 @@ function render(): void {
   renderSettings()
   drawChart()
   renderPlan(atPlan, planBT, planError || solution.errors.join(' '))
-  $('warn').innerHTML = solution.warnings.map((w) => `<p>${esc(w)}</p>`).join('')
+  $('warn').innerHTML = [...solution.warnings, ...gasWarnings()].map((w) => `<p>${esc(w)}</p>`).join('')
 }
 
 // ───────────────────────────── Boot ─────────────────────────────

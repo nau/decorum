@@ -41,6 +41,9 @@ bottom limit. All other active cylinders are deco gas.
 - For a chosen bottom time: the deco schedule, CNS % and OTU, and the surface pressure of each cylinder in each
   scenario.
 - Dive profile graph with GF99 and SurfGF.
+- Warnings: gas density above 5.2 g/L (recommended) or 6.2 g/L (maximum) at the deepest depth where a mix is
+  breathed, and a fill above the working pressure of the cylinder type. Air is 1.29 g/L at the surface, as in the
+  DAN article [Performance Under Pressure](https://dan.org/alert-diver/article/performance-under-pressure/).
 - Wet-notes text to copy, and a plan link (cylinders and settings after the `#` of the URL).
 
 ## Scenarios

@@ -9,7 +9,7 @@ Decorum is one static web page. It runs in the browser, needs no account, sets n
 A deco planner gives the stops for one profile. A dive computer shows TTS. Decorum answers a different question: how long can I stay at depth so that the gas I carry still covers a lost cylinder?
 
 - Inputs: depth, up to 4 cylinders (type, O2 %, fill pressure), reserve per cylinder, GF Low / GF High, RMV (bottom, deco, stressed), problem-solving time, descent and ascent rates, ppO2 limits, last stop depth (3 or 6 m), gas-switch stop time, optional double failure.
-- Outputs: max bottom time, turn pressure for each bottom-gas cylinder, TTS and runtime at the turn, the limiting scenario, the deco schedule, CNS % and OTU, the pressure of each cylinder at the surface in each scenario, a chart of gas margin against bottom time, and a wet-notes text to copy.
+- Outputs: max bottom time, turn pressure for each bottom-gas cylinder, TTS and runtime at the turn, the limiting scenario, the deco schedule, CNS % and OTU, the pressure of each cylinder at the surface in each scenario, a chart of gas margin against bottom time, warnings for gas density above 5.2 g/L and for a fill above the working pressure, and a wet-notes text to copy.
 - How to use the result: leave the bottom at the max bottom time, or when any bottom-gas cylinder falls to its turn pressure, whichever comes first.
 
 ### Scenarios

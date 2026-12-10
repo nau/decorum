@@ -482,6 +482,49 @@ function runScenario(cyls: Cylinder[], bottom: boolean[], s: Settings, bt: numbe
   }
 }
 
+// ───────────────────────────── Checks on the gas itself ─────────────────────────────
+
+/**
+ * Density of oxygen and nitrogen, g/L at 1 atm and 0 °C. The limits below are stated on this basis: air is then
+ * about 1.29 g/L at the surface (DAN, "Performance Under Pressure"). The same constants as GasPlanner (GasDensity.ts).
+ * Subsurface uses 1.331 and 1.165 (about 20 °C), which gives values 7 % lower than the numbers divers quote.
+ */
+const O2_DENSITY = 1.428
+const N2_DENSITY = 1.251
+/** Anthony and Mitchell (2016): plan for 5.2 g/L or less, and never more than 6.2 g/L. */
+export const DENSITY_RECOMMENDED = 5.2
+export const DENSITY_MAX = 6.2
+
+/** Density of a nitrox mix at a depth, g/L. */
+export const gasDensity = (fO2: number, depth: number): number =>
+  (depthToPressure(depth) / SURFACE_PRESSURE) * (fO2 * O2_DENSITY + (1 - fO2) * N2_DENSITY)
+
+export interface DensestGas {
+  /** Index of the cylinder. */
+  index: number
+  /** Deepest depth at which the diver breathes it: the planned depth for bottom gas, the switch depth for deco gas. */
+  depth: number
+  /** g/L at that depth. */
+  density: number
+}
+
+/** The active cylinder with the densest gas at the deepest depth of its use, or null with no active cylinder. */
+export function densestGas(cyls: Cylinder[], s: Settings): DensestGas | null {
+  let worst: DensestGas | null = null
+  cyls.forEach((c, index) => {
+    if (!c.active) return
+    const fO2 = c.o2 / 100
+    const depth = isBottomCapable(c, s) ? s.depth : Math.min(s.depth, switchDepth(fO2, s.ppO2Deco))
+    const density = gasDensity(fO2, depth)
+    if (!worst || density > worst.density) worst = { index, depth, density }
+  })
+  return worst
+}
+
+/** Indexes of the active cylinders with a fill above the working pressure of their type. */
+export const overfilled = (cyls: Cylinder[]): number[] =>
+  cyls.flatMap((c, i) => (c.active && c.pressure > cylinderType(c.typeId).workingPressure ? [i] : []))
+
 // ───────────────────────────── Public API ─────────────────────────────
 
 /** Static checks that do not depend on bottom time. */
