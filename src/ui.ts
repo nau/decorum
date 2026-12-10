@@ -586,7 +586,7 @@ function renderHeadline(atMax: ScenarioResult[]): void {
   const b = solution.bottleneck
   limit.className = ''
   limit.innerHTML = b
-    ? `${esc(b.label)}: at BT ${solution.maxBT + 1} cylinder #${b.limitingCylinder + 1} ends with ${fmtP(b.margin + s.reserve)} ${unit('pressure')}`
+    ? `${esc(b.label)}: one minute later, at BT ${solution.maxBT + 1}, cylinder #${b.limitingCylinder + 1} surfaces with ${fmtP(b.margin + s.reserve)} ${unit('pressure')}`
     : `gas lasts beyond ${MAX_BT} min`
 }
 

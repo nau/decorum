@@ -12,7 +12,7 @@
 
 ## What Decorum computes
 
-You set the depth and your cylinders. Decorum finds the gas envelope: the longest bottom time at which every cylinder you still have reaches the surface with at least the reserve. This must be true in the normal plan and in every failure scenario. For that bottom time, it shows the turn pressure of each bottom-gas cylinder, the TTS at the turn, and the scenario that limits the dive.
+You set the depth and your cylinders. Decorum finds the longest bottom time at which every cylinder that you still have reaches the surface with at least the reserve. This must be true in the normal plan and in every failure scenario. For that bottom time, it shows the turn pressure of each bottom-gas cylinder, the TTS at the turn, and the scenario that limits the dive.
 
 Use the result as your limits for the dive: leave the bottom at the max bottom time, or when any bottom-gas cylinder falls to its turn pressure, whichever comes first.
 

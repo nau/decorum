@@ -335,7 +335,7 @@ kbd{font:600 15px var(--cond);border:1px solid var(--line);border-radius:6px;pad
 <main class="wrap main">
   <section class="panel">
     <h2>Cylinders</h2>
-    <p class="hint">Swipe ↕ to change O₂ % · swipe ↔ or press ‹ › to change cylinder type · tap to switch on/off. Role (bottom/deco) follows from ppO₂ at depth. <button type="button" id="keys-open">Keyboard: press ? for the keys.</button></p>
+    <p class="hint">On a cylinder: swipe up or down to change O₂ %. Swipe sideways, or press ‹ ›, to change its type. Tap to switch it on or off. A cylinder is bottom gas or deco gas by its ppO₂ at the depth. <button type="button" id="keys-open">Keyboard: press ? for the keys.</button></p>
     <div id="rack"></div>
     <div class="gauge-key">
       <span><i style="background:#dff3fb"></i>fill</span>
@@ -392,7 +392,7 @@ kbd{font:600 15px var(--cond);border:1px solid var(--line);border-radius:6px;pad
 </style>
   <section class="panel">
     <h2>Settings</h2>
-    <p class="hint">Drag ↔ on a value, or use − / +. RMV is surface consumption. After a lost bottom-gas cylinder: “problem solving” at depth on the stressed RMV, then the ascent.</p>
+    <p class="hint">Drag a value sideways, or use − / +. RMV is your gas use at the surface. After the loss of a bottom-gas cylinder, the diver stays at depth for the “problem solving” minutes on the stressed RMV, and then ascends.</p>
     <div id="params"></div>
   </section>
 </main>
@@ -466,7 +466,7 @@ tr.fail td:first-child{color:var(--buoy)}
 </style>
 <section class="wrap about">
   <h2>What Decorum computes</h2>
-  <p>You set the depth and your cylinders. Decorum finds the <b>gas envelope</b>: the longest bottom time at which every cylinder you still have reaches the surface with at least the reserve. This must be true in the normal plan and in every failure scenario. For that bottom time, it shows the <b>turn pressure</b> of each bottom-gas cylinder, the <b>TTS at the turn</b>, and the scenario that limits the dive.</p>
+  <p>You set the depth and your cylinders. Decorum finds the longest bottom time at which every cylinder that you still have reaches the surface with at least the reserve. This must be true in the normal plan and in every failure scenario. For that bottom time, it shows the <b>turn pressure</b> of each bottom-gas cylinder, the <b>TTS at the turn</b>, and the scenario that limits the dive.</p>
   <p>Use the result as your limits for the dive: leave the bottom at the max bottom time, or when any bottom-gas cylinder falls to its turn pressure, whichever comes first.</p>
 
   <h3>Why</h3>
@@ -475,7 +475,15 @@ tr.fail td:first-child{color:var(--buoy)}
   <h3>Algorithm</h3>
   <ol>
     <li><b>Roles.</b> A cylinder is bottom gas if its ppO₂ at the planned depth is not more than the bottom ppO₂ limit. All other active cylinders are deco gas.</li>
-    <li><b>Scenarios.</b> Normal plan. Lost deco gas: each deco cylinder in turn is unavailable for the whole ascent. Lost bottom gas: each bottom-gas cylinder in turn is lost at the end of the bottom phase (the worst moment). Its contents are gone, and the diver spends the “problem solving” minutes at depth on the stressed RMV. Optional double failure: one deco cylinder and one bottom-gas cylinder. With only one bottom-gas cylinder there is no redundancy, so there is no loss scenario for it (you get a warning).</li>
+    <li><b>Scenarios.</b>
+      <ul>
+        <li>Normal plan.</li>
+        <li>Lost deco gas: each deco cylinder in turn is unavailable for the whole ascent.</li>
+        <li>Lost bottom gas: each bottom-gas cylinder in turn is lost at the end of the bottom phase (the worst moment). Its contents are gone, and the diver spends the “problem solving” minutes at depth on the stressed RMV.</li>
+        <li>Optional double failure: one deco cylinder and one bottom-gas cylinder.</li>
+        <li>With only one bottom-gas cylinder there is no redundancy, so there is no loss scenario for it. You get a warning.</li>
+      </ul>
+    </li>
     <li><b>Descent and bottom.</b> The bottom time includes the descent. The diver breathes all bottom-gas cylinders evenly (the same pressure drop in each), as in sidemount. Tissues load with the leanest bottom mix.</li>
     <li><b>Decompression.</b> Bühlmann ZHL-16C for nitrogen (16 compartments, compartment 1b, standard a/b coefficients). The Schreiner equation integrates every descent, ascent and stop. Water vapour 0.0627 bar, surface pressure 1.01325 bar, salt water 1030 kg/m³.</li>
     <li><b>Gradient factors.</b> GF Low applies at the GF Low ceiling at the start of the ascent, and not shallower than 1 bar below the surface (about 10 m). For each compartment the limit goes in a straight line from GF Low at that depth to GF High at the surface. This is the rule of Subsurface. Stops are on a 3 m grid in whole minutes; the last stop is at 3 or 6 m. The diver leaves a stop when the next stop (or the surface) is within the GF ceiling.</li>
@@ -486,7 +494,15 @@ tr.fail td:first-child{color:var(--buoy)}
   </ol>
 
   <h3>Checked against</h3>
-  <p>The ZHL-16C coefficients, the water vapour pressure and the GF99/SurfGF formulas are the same as in <a href="https://github.com/subsurface/subsurface">Subsurface</a> and <a href="https://github.com/jirkapok/GasPlanner">GasPlanner</a>. The <a href="https://github.com/nau/decorum/tree/main/test">tests</a> compare Decorum with 1,942 dives planned by Subsurface. They also include reference plans from GasPlanner and the 16 min no-stop limit at 30 m on air (GF 100/100). Decorum uses the gradient factor rule of Subsurface, with GF Low at the deepest ceiling at the start of the ascent. Decorum was compared with Subsurface 6.0.5504 on 185,328 dives: 30–70 m, 10–60 min, GF Low 35–60, GF High 70–95, air with one deco gas. For the usual gases (no deco gas, EAN50, EAN80, oxygen) and a runtime under 60 min, the runtimes differ by 1 min or less in 98 % of the dives, and by 1.9 min at most. For 1–2 hours, 89 % of the dives are within 1 min, and the largest difference is 4.1 min. For 2–4 hours the Decorum plan is 0.8 min longer (median), and 99 % of the dives are within 3 min. The first stop of Decorum is at the same depth as in Subsurface in 99 % of the dives. Where it is shallower, the first stop of Subsurface is shorter than 1 min. On eight dives entered in the Deco Planner of a Shearwater Perdix, Decorum is within 2 min of the Perdix: 1 min shorter on average.</p>
+  <ul>
+    <li>The ZHL-16C coefficients, the water vapour pressure and the GF99/SurfGF formulas are the same as in <a href="https://github.com/subsurface/subsurface">Subsurface</a> and <a href="https://github.com/jirkapok/GasPlanner">GasPlanner</a>.</li>
+    <li>Decorum was compared with Subsurface 6.0.5504 on 185,328 dives: 30–70 m, 10–60 min, GF Low 35–60, GF High 70–95, air with one deco gas or none.</li>
+    <li>Runtime under 1 hour: 98 % of the dives are within 1 min of Subsurface. The largest difference is 2.1 min.</li>
+    <li>Runtime of 1–2 hours: 89 % of the dives are within 1 min. The largest difference is 4.1 min.</li>
+    <li>What 2 min means in gas: at a 6 m stop and an RMV of 18 L/min it is about 60 L, or 5 bar in an AL80. The default reserve is 40 bar.</li>
+    <li>On eight dives entered in the Deco Planner of a Shearwater Perdix, Decorum is within 2 min of the Perdix.</li>
+  </ul>
+  <p>Longer decompressions differ more. The <a href="https://github.com/nau/decorum#checked-against">README</a> has the numbers for every class of dive, and the method.</p>
 
   <h3>Not modelled</h3>
   <ul>
