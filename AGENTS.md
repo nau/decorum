@@ -1,8 +1,9 @@
 # Decorum — notes for coding agents
 
-- TypeScript, strict. No runtime dependencies: the app is one self-contained `dist/index.html`, plus the offline web-app files (`src/sw.js`, `src/public/*`: manifest, icons) that `build.mjs` copies to `dist/`.
+- TypeScript, strict. No runtime dependencies: the app is one self-contained `dist/index.html`, plus the offline web-app files (`src/sw.js`, `src/public/*`: manifest, icons, fonts) that `build.mjs` copies to `dist/`.
 - One exception to "no runtime dependencies": the Umami script tag in `src/index.html` counts visits. Keep `data-exclude-hash="true"` on it: the part of the address after `#` is the plan, and it must not be sent. The page must work when the script does not load (offline, ad blocker).
 - Deploy: every push to `main` runs `.github/workflows/pages.yml` → https://decorum.computer/.
+- The version in the page footer is the date of the last commit that changed an app file. `build.mjs` reads it from git, so `pages.yml` checks out with `fetch-depth: 0`. Do not remove that line.
 - Dev env: nix flake + nix-direnv (`direnv allow` once). Pinned nixpkgs matches ~/projects/lantr/vela.
 - `npm run check` must pass before committing (typecheck, vitest, build).
 - Keep the model (`buhlmann.ts`, `planner.ts`) free of DOM code; UI lives only in `ui.ts` / `index.html`.
