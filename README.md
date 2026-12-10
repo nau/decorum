@@ -41,9 +41,7 @@ bottom limit. All other active cylinders are deco gas.
 - For a chosen bottom time: the deco schedule, CNS % and OTU, and the surface pressure of each cylinder in each
   scenario.
 - Dive profile graph with GF99 and SurfGF.
-- Warnings: gas density above 5.2 g/L (recommended) or 6.2 g/L (maximum) at the deepest depth where a mix is
-  breathed, and a fill above the working pressure of the cylinder type. Air is 1.29 g/L at the surface, as in the
-  DAN article [Performance Under Pressure](https://dan.org/alert-diver/article/performance-under-pressure/).
+- Warning for a fill above the working pressure of the cylinder type.
 - Wet-notes text to copy, and a plan link (cylinders and settings after the `#` of the URL).
 
 ## Scenarios
@@ -110,6 +108,8 @@ shorter on average. Until 2026-12-09 Decorum used Baker's rule with GF Low at th
 
 ## Limits
 
+- No gas density warning. Air is above 5.2 g/L below 30 m and above 6.2 g/L below 38 m; calculate the density of your
+  gas yourself.
 - Not modelled: helium (trimix), CCR, altitude, fresh water, repetitive dives, gas sharing with an out-of-gas buddy.
 - Ideal gas: above about 230 bar a cylinder holds less gas than the planner assumes.
 - Open water with a direct ascent. Decorum has no penetration, cave or overhead rules.

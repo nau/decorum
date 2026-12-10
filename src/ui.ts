@@ -12,9 +12,6 @@ import { mod, switchDepth } from './buhlmann'
 import {
   CYLINDER_TYPES,
   cylinderType,
-  densestGas,
-  DENSITY_MAX,
-  DENSITY_RECOMMENDED,
   MAX_BT,
   minBottomTime,
   mixName,
@@ -1141,19 +1138,13 @@ function update(mutate: () => void, byDiver = true): void {
   if (!frame) frame = requestAnimationFrame(render)
 }
 
-/** Warnings about the gas itself, in the units on screen: gas density, and a fill above the working pressure. */
+/**
+ * Warnings about the gas itself, in the units on screen: a fill above the working pressure.
+ * Gas density is not shown (owner's decision, 2026-12-10): on air below 30 m the warning is always on, and divers
+ * who plan such dives know it. The model keeps `densestGas` and its tests for a later switch in Settings.
+ */
 function gasWarnings(): string[] {
   const out: string[] = []
-  const worst = densestGas(state.cylinders, state.settings)
-  if (worst && worst.density > DENSITY_RECOMMENDED) {
-    const where = `#${worst.index + 1} ${mixName(state.cylinders[worst.index].o2)} at ${fmtDepth(worst.depth)} ${unit('depth')}`
-    const over = worst.density > DENSITY_MAX
-    out.push(
-      `Gas density: ${where} is ${worst.density.toFixed(1)} g/L. ` +
-        (over ? `This is above the maximum of ${DENSITY_MAX} g/L` : `This is above the recommended ${DENSITY_RECOMMENDED} g/L`) +
-        ': breathing is harder and CO₂ can build up. Decorum does not plan helium.',
-    )
-  }
   for (const i of overfilled(state.cylinders)) {
     const c = state.cylinders[i]
     const type = cylinderType(c.typeId)

@@ -64,7 +64,7 @@ Default cylinders: two AL80 with air at 200 bar (on), one AL80 with EAN32 and on
 - For any chosen bottom time: the normal deco schedule, CNS % and OTU, and a table with the pressure of each cylinder at the surface in each scenario.
 - A dive profile graph (depth against runtime) with a GF graph below it: GF99 and SurfGF of the normal plan.
 - A readout on each graph: point at the graph, or tap it, to read the values there. Gas margin graph: bottom time, gas above reserve in each scenario, and the turn and surface pressure of each cylinder. Profile and GF graphs: runtime, depth, gas, GF99, SurfGF and the pressure of each cylinder.
-- Warnings: a single bottom-gas cylinder (no redundancy); a deco mix above the ppO2 limit at the last stop; gas density above 5.2 g/L (recommended) or 6.2 g/L (maximum) at the deepest depth where a mix is breathed, with air at 1.29 g/L at the surface; a fill above the working pressure of the cylinder type.
+- Warnings: a single bottom-gas cylinder (no redundancy); a deco mix above the ppO2 limit at the last stop; a fill above the working pressure of the cylinder type.
 - A wet-notes text to copy.
 - A plan link: the cylinders and settings are in the URL after the `#`, so a plan can be bookmarked or sent.
 
