@@ -1325,6 +1325,12 @@ function setupInstallBar(): void {
     bar.hidden = false
   }
 }
+// "Report a problem" opens a new GitHub issue with the version and the plan link filled in. Nothing is sent before
+// the diver submits the issue.
+$('report').addEventListener('click', () => {
+  const body = `Version: ${$('version').textContent}\nPlan: ${location.href}\n\nWhat I did:\n\nWhat I expected:\n\nWhat happened:\n`
+  $<HTMLAnchorElement>('report').href = `https://github.com/nau/decorum/issues/new?body=${encodeURIComponent(body)}`
+})
 setupDepthButtons()
 setupMiniBar()
 setupTerms()

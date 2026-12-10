@@ -3,6 +3,7 @@
 // with a cache version hashed from the app files in dist (crawler files are left out, see NOT_APP_FILES).
 // `node build.mjs --watch` rebuilds on every change and serves dist/ on http://localhost:8000.
 import { context } from 'esbuild'
+import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { cpSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 
@@ -16,7 +17,7 @@ const inlineIntoHtml = {
       if (result.errors.length) return
       // Guard against "</script" inside string literals breaking out of the inline <script>.
       const js = result.outputFiles[0].text.replace(/<\/script/gi, '<\\/script')
-      const html = readFileSync('src/index.html', 'utf8').replace('/*__APP__*/', () => js)
+      const html = readFileSync('src/index.html', 'utf8').replace('__APP_VERSION__', appVersion()).replace('/*__APP__*/', () => js)
       mkdirSync('dist', { recursive: true })
       writeFileSync('dist/index.html', html)
       // dist/ is never cleaned: a file removed from src/public stays in dist locally (CI builds from scratch).
@@ -33,6 +34,23 @@ const inlineIntoHtml = {
  * in llms.txt must not make every installed app reload.
  */
 const NOT_APP_FILES = new Set(['sw.js', 'robots.txt', 'sitemap.xml', 'llms.txt', 'llms-full.txt', 'og-v2.png'])
+
+/**
+ * The version in the page footer: date and short hash of the last commit that changed an app file, for example
+ * "2026.12.10 (a9f2b5e)". A commit to the README or to a crawler file keeps the version, so it does not make every
+ * installed app reload. This needs the full git history: pages.yml checks out with fetch-depth 0.
+ */
+function appVersion() {
+  try {
+    const notApp = [...NOT_APP_FILES].filter((f) => f !== 'sw.js').map((f) => `:(exclude)src/public/${f}`)
+    const out = execFileSync('git', ['log', '-1', '--format=%cs %h', '--', 'src', 'build.mjs', ...notApp], { encoding: 'utf8' }).trim()
+    const [date, hash] = out.split(' ')
+    if (date && hash) return `${date.replaceAll('-', '.')} (${hash})`
+  } catch {
+    /* no git, or not a repository: a source archive */
+  }
+  return 'dev'
+}
 
 /** Writes dist/sw.js: precache list = every app file in dist, cache version = hash of their contents. */
 function writeServiceWorker() {

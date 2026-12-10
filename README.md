@@ -113,6 +113,7 @@ shorter on average. Until 2026-12-09 Decorum used Baker's rule with GF Low at th
 - Not modelled: helium (trimix), CCR, altitude, fresh water, repetitive dives, gas sharing with an out-of-gas buddy.
 - Ideal gas: above about 230 bar a cylinder holds less gas than the planner assumes.
 - Open water with a direct ascent. Decorum has no penetration, cave or overhead rules.
+- The page states this scope in one line below the settings.
 - Decorum is a gas-planning check. It does not replace training, a dive computer or a second planner. Compare the
   deco schedule with Subsurface, MultiDeco or the planner of your dive computer. Use it at your own risk.
 
@@ -125,6 +126,9 @@ Open https://decorum.computer/ and add it to the home screen:
 
 After the first visit it works offline: a service worker caches the page. The app gets a new version the next time
 it opens with a network.
+
+The foot of the page shows the version: the date and the hash of the last commit that changed the app, for example
+`2026.12.10 (a9f2b5e)`. "Report a problem" opens a new GitHub issue with the version and the plan link filled in.
 
 Controls: the − / + buttons at the depth (hold to repeat). On a cylinder: swipe ↕ for O₂ %, swipe ↔ or press the ‹ › arrows beside it for the cylinder
 type, tap for on/off. Keyboard on a cylinder: ↑/↓, ←/→, Enter.
