@@ -127,8 +127,8 @@ Open https://decorum.computer/ and add it to the home screen:
 After the first visit it works offline: a service worker caches the page. The app gets a new version the next time
 it opens with a network.
 
-The foot of the page shows the version: the date and the hash of the last commit that changed the app, for example
-`2026.12.10 (a9f2b5e)`. "Report a problem" opens a new GitHub issue with the version and the plan link filled in.
+The foot of the page shows the version: the date of the last commit that changed the app, for example `2026.12.10`.
+The date is a link to that commit. "Report a problem" opens a new GitHub issue with the version and the plan link filled in.
 
 Controls: the − / + buttons at the depth (hold to repeat). On a cylinder: swipe ↕ for O₂ %, swipe ↔ or press the ‹ › arrows beside it for the cylinder
 type, tap for on/off. Keyboard on a cylinder: ↑/↓, ←/→, Enter.

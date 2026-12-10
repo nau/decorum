@@ -17,7 +17,11 @@ const inlineIntoHtml = {
       if (result.errors.length) return
       // Guard against "</script" inside string literals breaking out of the inline <script>.
       const js = result.outputFiles[0].text.replace(/<\/script/gi, '<\\/script')
-      const html = readFileSync('src/index.html', 'utf8').replace('__APP_VERSION__', appVersion()).replace('/*__APP__*/', () => js)
+      const { date, commit } = appVersion()
+      const html = readFileSync('src/index.html', 'utf8')
+        .replaceAll('__APP_VERSION__', date)
+        .replaceAll('__APP_COMMIT__', commit)
+        .replace('/*__APP__*/', () => js)
       mkdirSync('dist', { recursive: true })
       writeFileSync('dist/index.html', html)
       // dist/ is never cleaned: a file removed from src/public stays in dist locally (CI builds from scratch).
@@ -36,20 +40,21 @@ const inlineIntoHtml = {
 const NOT_APP_FILES = new Set(['sw.js', 'robots.txt', 'sitemap.xml', 'llms.txt', 'llms-full.txt', 'og-v2.png', 'barlow-OFL.txt'])
 
 /**
- * The version in the page footer: date and short hash of the last commit that changed an app file, for example
- * "2026.12.10 (a9f2b5e)". A commit to the README or to a crawler file keeps the version, so it does not make every
- * installed app reload. This needs the full git history: pages.yml checks out with fetch-depth 0.
+ * The version in the page footer: the date of the last commit that changed an app file, for example "2026.12.10",
+ * as a link to that commit. A commit to the README or to a crawler file keeps the version, so it does not make
+ * every installed app reload. This needs the full git history: pages.yml checks out with fetch-depth 0.
+ * Without git the version is "dev", and the link goes to the head of main.
  */
 function appVersion() {
   try {
     const notApp = [...NOT_APP_FILES].filter((f) => f !== 'sw.js').map((f) => `:(exclude)src/public/${f}`)
     const out = execFileSync('git', ['log', '-1', '--format=%cs %h', '--', 'src', 'build.mjs', ...notApp], { encoding: 'utf8' }).trim()
     const [date, hash] = out.split(' ')
-    if (date && hash) return `${date.replaceAll('-', '.')} (${hash})`
+    if (date && hash) return { date: date.replaceAll('-', '.'), commit: hash }
   } catch {
     /* no git, or not a repository: a source archive */
   }
-  return 'dev'
+  return { date: 'dev', commit: 'main' }
 }
 
 /** Writes dist/sw.js: precache list = every app file in dist, cache version = hash of their contents. */

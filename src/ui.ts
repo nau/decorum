@@ -1328,7 +1328,7 @@ function setupInstallBar(): void {
 // "Report a problem" opens a new GitHub issue with the version and the plan link filled in. The click sends both to
 // github.com in the address of the new-issue page; the issue is public only after the diver submits it.
 $('report').addEventListener('click', () => {
-  const body = `Version: ${$('version').textContent}\nPlan: ${location.href}\n\nWhat I did:\n\nWhat I expected:\n\nWhat happened:\n`
+  const body = `Version: ${$('version').textContent} (${$('version').dataset.commit})\nPlan: ${location.href}\n\nWhat I did:\n\nWhat I expected:\n\nWhat happened:\n`
   $<HTMLAnchorElement>('report').href = `https://github.com/nau/decorum/issues/new?body=${encodeURIComponent(body)}`
 })
 setupDepthButtons()
