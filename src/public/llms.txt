@@ -2,7 +2,7 @@
 
 > Decorum (https://decorum.computer/) is a free, open-source dive gas planner for sidemount and stage cylinders. It finds the longest bottom time at a depth such that every cylinder keeps its reserve pressure in the normal plan and in every failure scenario (lost deco gas, lost bottom-gas cylinder, optional double failure). Decompression model: Bühlmann ZHL-16C with gradient factors, air and nitrox only.
 
-Decorum is one static web page. It runs in the browser, needs no account, has no analytics, and works offline after the first visit (installable web app). Units: metric (metres, bar, litres) or imperial (feet, psi, cubic feet). The calculation is metric.
+Decorum is one static web page. It runs in the browser, needs no account, sets no cookies, counts visits with GoatCounter (the plan is not sent), and works offline after the first visit (installable web app). Units: metric (metres, bar, litres) or imperial (feet, psi, cubic feet). The calculation is metric.
 
 ### What it answers
 

@@ -1115,10 +1115,25 @@ function wetnotes(results: ScenarioResult[], bt: number): string {
 
 let frame = 0
 
+/**
+ * Visitor count (GoatCounter, the script tag in index.html): one event for the first change of the plan after the page
+ * opens, so "opened the page" and "made a plan" are two numbers. Only the event name goes out, never the plan.
+ * The script is absent offline, with an ad blocker, and on localhost it does not count: then this does nothing.
+ */
+let useCounted = false
+function countUse(): void {
+  if (useCounted) return
+  const gc = (window as Window & { goatcounter?: { count?: (vars: { path: string; title: string; event: boolean }) => void } }).goatcounter
+  if (!gc?.count) return // the script loads async: try again at the next change
+  useCounted = true
+  gc.count({ path: 'plan-changed', title: 'Plan changed', event: true })
+}
+
 /** Apply a mutation, then recompute and repaint on the next animation frame (coalesces fast gestures). */
-function update(mutate: () => void): void {
+function update(mutate: () => void, byDiver = true): void {
   mutate()
   saveState()
+  if (byDiver) countUse()
   if (!frame) frame = requestAnimationFrame(render)
 }
 
@@ -1167,7 +1182,7 @@ window.addEventListener('hashchange', () => {
   const linked = decodePlan(location.hash, state)
   if (!linked) return
   sanitize(Object.assign(state, linked))
-  update(() => {})
+  update(() => {}, false)
 })
 
 $('share').addEventListener('click', async () => {
