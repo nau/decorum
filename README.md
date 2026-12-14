@@ -102,6 +102,18 @@ more are air dives with hours at the last stop.
 The first stop of Decorum is at the same depth as in Subsurface in 99 % of the dives. Where it is shallower (1 %),
 the first stop of Subsurface is shorter than 1 min.
 
+The same dives also compare the stops, the gas, CNS and OTU (all mixes, 184,429 dives):
+
+- Stops: the same stop depths in 98–99 % of the dives. Under 60 min, each stop is within 1.7 min of Subsurface.
+- Gas, as litres at the surface with a SAC of 20 L/min: the same on the descent and the bottom (within 0.1 %).
+  On the ascent, under 60 min, Decorum plans from 68 L less to 88 L more than Subsurface; for 1–2 hours, from
+  81 L less to 153 L more. 68 L is 6 bar in an AL80.
+- OTU: within 5 units. CNS: Decorum is usually higher, by 0.6 points (median) under 60 min and by up to 14
+  points, because the two planners read the NOAA table in different ways.
+- A second set of 1,840 dives has nitrox on the bottom, two deco gases, a switch stop, a ppO₂ limit of 1.5 bar
+  and the ascent rates of the page. With 3 m/min as the slow rate, Decorum is up to 3.5 min shorter than
+  Subsurface: Subsurface starts the slow rate at half of the mean depth, Decorum at the first stop.
+
 On eight dives entered in the Deco Planner of a Shearwater Perdix, Decorum is within 2 min of the Perdix: 1 min
 shorter on average. Until 2026-12-09 Decorum used Baker's rule with GF Low at the first stop.
 [DECISIONS.md](DECISIONS.md), ADR 2, has both measurements and the reason for the change.
@@ -174,12 +186,13 @@ Each push to `main` deploys to GitHub Pages.
 | `src/sw.js` | Service worker for offline use |
 | `src/public/` | Static files copied to `dist/`: manifest, icons, fonts (Barlow, SIL Open Font License in `barlow-OFL.txt`), social card, `robots.txt`, `sitemap.xml`, `llms.txt`, `llms-full.txt` |
 | `assets/` | Sources of the logo and the social card (`og.svg`) |
-| `test/` | Model checks with reference numbers (`planner.test.ts`), Subsurface sample (`oracle.test.ts`), property tests (`properties.test.ts`), units, plan link, install hint, FAQ copies |
+| `test/` | Model checks with reference numbers (`planner.test.ts`), Subsurface sample of runtime, stops, gas, CNS and OTU (`oracle.test.ts`), property tests (`properties.test.ts`), units, plan link, install hint, FAQ copies |
 | `scripts/oracle/` | The comparison grid, the Subsurface driver (built with nix in Docker) and the statistics |
 | `DECISIONS.md` | Decision records: reference planner, GF rule, test layers |
 
 A change to the deco or gas logic needs a test with a reference number and its source. If it moves the runtimes,
-update the limits in `test/oracle.test.ts` and the tables in `DECISIONS.md` in the same commit.
+the stops, the gas, CNS or OTU, update the limits in `test/oracle.test.ts` and the tables in `DECISIONS.md` in
+the same commit.
 
 ## License
 

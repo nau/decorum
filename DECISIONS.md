@@ -67,6 +67,8 @@ where GF Low applies, how stops are rounded, how the ascent between stops is cou
   Subsurface; Decorum does not link it.
 - `scripts/oracle/subsurface/run.sh <cases> <out>` builds the package in a Linux container (Docker) and runs it.
   nixpkgs has no Subsurface for macOS, because it needs `bluez`.
+- For each dive the driver prints the runtime, the stops, the gas taken from each cylinder (in the whole dive and
+  in the ascent, as volume at the surface), CNS and OTU.
 - The driver was checked against Subsurface itself: for the dive of `TestPlan::testMetric` (79 m for 30 min,
   Tx15/45, EAN36 and oxygen) it gives 6,540 s, the 109 min that the Subsurface test expects.
 - Not done: a check of the driver against the Subsurface desktop application by hand.
@@ -345,6 +347,101 @@ Decorum is within 0.6 min of Subsurface in all 8 dives, and within 2 min of the 
 now 15:1 12:3 9:4 6:6 3:16, against 15:2 12:3 9:4 6:6 3:18 on the Perdix. The 2 min at the last stop of the
 Perdix are not explained (see the next section).
 
+### Stops, gas, CNS and OTU against Subsurface
+
+The same grid, a new Subsurface run on 2026-12-14. The driver now prints the gas of each cylinder, CNS and OTU.
+The runtime and the stops of each dive are the same as in the run of 2026-12-09. The classes are those of the
+tables above: 52,496, 49,385, 54,085 and 28,463 dives.
+
+**Stops.** "One stop" is the difference of the time at one stop. "Leave" is the difference of the time at which
+the diver leaves a stop; at the last stop it is the difference of the runtime.
+
+| Subsurface runtime | Same stop depths | Every stop within 1 min | One stop, max | Every leave time within 1 min | Leave, max |
+|---|---|---|---|---|---|
+| under 60 min | 98.1 % | 91.4 % | 1.7 min | 96.7 % | 2.1 min |
+| 60–120 min | 99.1 % | 74.2 % | 3.3 min | 83.2 % | 4.1 min |
+| 120–240 min | 99.2 % | 45.1 % | 5.3 min | 52.7 % | 6.1 min |
+| 240 min and more | 99.5 % | 6.1 % | 53.3 min | 7.4 % | 54.5 min |
+
+- The largest differences are at the last stop. Example: 70 m for 15 min on air, GF 35/75, last stop 6 m. Decorum
+  stays 74 min at 6 m and Subsurface 70.7 min; each deeper stop agrees within 40 s.
+- A Decorum stop is a whole number of minutes. A first stop of Subsurface can be 38 s. This is why "every stop
+  within 1 min" is lower than "every leave time within 1 min".
+
+**Gas.** Both planners run with a SAC of 20 L/min on the bottom and on the ascent. The numbers are litres at the
+surface, not bar: Subsurface turns litres into bar with a compressibility factor, and Decorum uses the ideal gas
+law, so the pressures differ by design. Difference = Decorum − Subsurface. Negative: Decorum plans less gas.
+
+- Descent and bottom: −0.08 … −0.02 % in all dives. Both planners take the SAC at the mean pressure of a segment.
+- Bottom gas cylinder, the whole dive: −2.5 … +2.4 % under 4 hours, −1.1 … +6.7 % for 4 hours and more.
+
+| Subsurface runtime | Ascent gas, all cylinders: median | 5 % | 95 % | Min | Max | Deco cylinders: min | Max |
+|---|---|---|---|---|---|---|---|
+| under 60 min | 0 L | −22 L | +27 L | −68 L | +88 L | −47 L | +63 L |
+| 60–120 min | +10 L | −24 L | +45 L | −81 L | +153 L | −75 L | +156 L |
+| 120–240 min | +25 L | −19 L | +78 L | −150 L | +216 L | −77 L | +206 L |
+| 240 min and more | +81 L | +1 L | +302 L | −97 L | +1,754 L | −96 L | +1,221 L |
+
+- As a share of the Subsurface ascent gas: 90 % of the dives are between −3.7 % and +4.6 % under 60 min, and
+  between −1.2 % and +2.3 % for 60–120 min.
+- The gas follows the stops. The dive with −68 L (60 m for 15 min, air + EAN70, GF 35/70, last stop 3 m) is
+  1.7 min shorter in Decorum. The dive with +88 L (70 m for 15 min, air + EAN70, GF 35/75, last stop 6 m) is
+  2.1 min longer. In an AL80 (11.1 L) 68 L is 6 bar.
+
+**CNS and OTU.** Subsurface gives whole numbers. Difference = Decorum − Subsurface.
+
+| Subsurface runtime | CNS, points: median | 5 % | 95 % | Min | Max | OTU: median | Min | Max |
+|---|---|---|---|---|---|---|---|---|
+| under 60 min | +0.6 | −0.2 | +5.4 | −2.6 | +13.7 | +0.8 | −2.0 | +3.1 |
+| 60–120 min | +0.8 | −0.4 | +11.4 | −3.0 | +23.6 | +0.5 | −2.2 | +2.9 |
+| 120–240 min | +0.7 | −0.8 | +25.0 | −3.8 | +44.9 | +0.5 | −2.5 | +3.2 |
+| 240 min and more | +0.5 | −1.0 | +45.9 | −4.4 | +66.7 | +0.4 | −2.0 | +4.7 |
+
+- OTU agrees: the two formulas differ by a few units at most.
+- CNS of Decorum is usually higher. Where the Subsurface value is 5 % or more, the median difference is +6.5 % of
+  that value under 60 min and +0.7 % for 4 hours and more; 90 % of the dives are between −2.3 % and +18.9 %
+  (under 60 min).
+- The cause is the reading of the NOAA table, not the plan. Decorum interpolates the table in straight lines and
+  continues it above 1.6 bar with 15 min at 1.7 bar. Subsurface fits two exponential lines to the table
+  (`calculate_cns_dive` in `core/divelist.cpp`). The largest steady difference is at 70 m, where air has a ppO₂ of 1.70 bar:
+  median +13.6 %.
+
+### Settings dives
+
+The grid holds the settings constant. A second set of 1,920 dives changes them (`settingsCases` in
+`scripts/oracle/grid.ts`), run on 2026-12-14:
+
+- Depth 30–70 m by 10, bottom time 15–60 min by 15, GF Low 40 and 55, GF High 70 and 85, last stop 3 m and 6 m.
+- Gas sets: air + EAN50; air + EAN50 + oxygen; EAN28 + EAN50 (30 and 40 m only).
+- Variants: `base` (the settings of the grid); `rates` (descent 20 m/min, 3 m/min as the slow ascent rate);
+  `switch` (1 min at a gas switch); `po2` (deco gas up to ppO₂ 1.5 bar); `app` (`rates` and `switch` together,
+  the settings that the page starts with).
+
+1,840 dives compared. The switch depths are the same in both planners for every dive.
+
+| Variant | Dives | Runtime: median | 5 % | 95 % | Min | Max | Same stop depths | Ascent gas: min | Max |
+|---|---|---|---|---|---|---|---|---|---|
+| base | 384 | +0.1 | −0.5 | +1.5 | −1.0 | +3.1 | 100.0 % | −63 L | +116 L |
+| rates | 384 | 0.0 | −2.5 | +1.8 | −3.5 | +4.4 | 58.9 % | −179 L | +160 L |
+| switch | 384 | +0.1 | −0.5 | +1.5 | −1.0 | +3.1 | 96.6 % | −63 L | +116 L |
+| po2 | 304 | +0.1 | −0.7 | +2.1 | −0.9 | +4.1 | 99.0 % | −42 L | +139 L |
+| app | 384 | 0.0 | −2.2 | +1.8 | −3.2 | +4.4 | 53.9 % | −172 L | +160 L |
+
+What the numbers say:
+
+1. Nitrox on the bottom, two deco gases and a lower ppO₂ limit do not change the agreement: `base` and `po2` are
+   as close as the grid.
+2. **The slow ascent rate is a different rule.** Decorum goes at the ascent rate to the first stop and at the
+   slow rate from there. Subsurface takes the slow rate (`ascratestops`) from half of the mean depth of the dive,
+   also when the first stop is shallower. So with `rates` Decorum is up to 3.5 min shorter and plans up to 179 L
+   less ascent gas at 20 L/min, mostly on short deep dives. Example: 70 m for 15 min, air + EAN50, GF 55/70, last
+   stop 3 m: Decorum 57.5 min, Subsurface 61.0 min.
+3. **The switch stop is a different rule for oxygen.** Subsurface makes no switch stop at a switch to oxygen.
+   Decorum makes it for each gas. The runtimes stay as close as in `base`.
+4. **A switch depth above the last stop: 80 dives not compared.** With ppO₂ 1.5 bar the switch depth of oxygen is
+   3 m. With a last stop of 6 m Decorum does not use the oxygen, and warns. Subsurface adds a stop at 3 m and uses
+   it. The two plans are then not the same dive: the Decorum plan is up to 88.5 min longer.
+
 ### What is known about the Perdix planner
 
 From the Perdix 2 manual (Technical Modes, Rev B) and the release notes (v99), read on 2026-12-09:
@@ -414,9 +511,11 @@ Three layers:
 
 1. **The full grid is a study.** It runs by hand: `scripts/oracle/grid.ts`, `scripts/oracle/subsurface/run.sh`,
    `scripts/oracle/compare.ts`. Its result is the tables in ADR 2. The outputs are not in the repository.
-2. **A sample of the grid is a test.** `test/fixtures/oracle-subsurface.json` has 1,942 dives: every 97th dive,
-   and the 20 dives at each end of the difference. `test/oracle.test.ts` checks that Decorum stays inside the
-   measured differences. It does not demand equal runtimes, because of ADR 2.
+2. **A sample of the grid is a test.** `test/fixtures/oracle-subsurface.json` has 1,951 dives: every 97th dive,
+   and the 20 dives at each end of the runtime difference. `test/fixtures/oracle-subsurface-settings.json` has
+   the 1,840 settings dives. For each dive a fixture holds the Subsurface runtime, stops, gas of each cylinder,
+   CNS and OTU. `test/oracle.test.ts` checks that Decorum stays inside the measured differences of all of them.
+   It does not demand equal numbers, because of ADR 2.
 3. **Property tests need no oracle.** `test/properties.test.ts` runs seeded random dives in the same region and
    checks rules that must hold for each plan:
    - a plan exists, or the stop at 6 m on air is longer than 10 hours;
@@ -431,7 +530,11 @@ Three layers:
 - `npm run check` needs no nix build of Subsurface and no network.
 - To make the fixture again, a person needs Docker, or Linux with nix.
 - The property tests use the settings of the app (ascent 9 m/min, 3 m/min between stops, 1 min switch stop). The
-  grid uses the settings that Subsurface can copy exactly.
+  grid uses the settings that Subsurface can copy exactly. The settings dives use the settings of the app too,
+  with the rule differences that ADR 2 lists.
+- Subsurface cannot check the largest bottom time, the turn pressure and the lost-gas scenarios: it has no such
+  outputs. Their deco schedule is the schedule that the oracle checks; their gas rules have the tests of
+  `test/planner.test.ts` and the property tests.
 
 ### How to run the study again
 
@@ -449,9 +552,16 @@ node .oracle/grid.cjs cases control   > .oracle/control.in
 node .oracle/grid.cjs decorum control > .oracle/control-decorum.out
 scripts/oracle/subsurface/run.sh .oracle/control.in .oracle/control-subsurface.out
 node .oracle/compare.cjs .oracle/control-decorum.out .oracle/control-subsurface.out control
+
+# the settings dives
+node .oracle/grid.cjs cases settings   > .oracle/settings.in
+node .oracle/grid.cjs decorum settings > .oracle/settings-decorum.out
+scripts/oracle/subsurface/run.sh .oracle/settings.in .oracle/settings-subsurface.out
+node .oracle/compare.cjs .oracle/settings-decorum.out .oracle/settings-subsurface.out settings
 ```
 
 A fourth argument of `compare.cjs` that is a file name writes the sample fixture; a fifth is its source note.
+For the settings dives they are the fifth and the sixth argument, after `settings`.
 
 The first run downloads the build tools and compiles Subsurface. On 2026-12-09 Subsurface then planned the grid
 in 54 s, and Decorum in 13 s.
