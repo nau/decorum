@@ -113,6 +113,10 @@ The same dives also compare the stops, the gas, CNS and OTU (all mixes, 184,429 
 - A second set of 1,840 dives has nitrox on the bottom, two deco gases, a switch stop, a ppO₂ limit of 1.5 bar
   and the ascent rates of the page. With 3 m/min as the slow rate, Decorum is up to 3.5 min shorter than
   Subsurface: Subsurface starts the slow rate at half of the mean depth, Decorum at the first stop.
+  With the settings that the page starts with (3 m/min between stops, 1 min at a gas switch), Decorum is at most
+  3.2 min shorter and plans at most 172 L less ascent gas, which is about 16 bar in an AL80.
+- Only a shorter plan can hide gas. On the 185,328 dives, with a runtime under 2 hours, a Decorum plan is at most
+  1.8 min shorter than the Subsurface plan.
 
 On eight dives entered in the Deco Planner of a Shearwater Perdix, Decorum is within 2 min of the Perdix: 1 min
 shorter on average. Until 2026-12-09 Decorum used Baker's rule with GF Low at the first stop.

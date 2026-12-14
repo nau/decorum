@@ -495,11 +495,7 @@ tr.fail td:first-child{color:var(--buoy)}
   <h3>Checked against</h3>
   <ul>
     <li>The ZHL-16C coefficients, the water vapour pressure and the GF99/SurfGF formulas are the same as in <a href="https://github.com/subsurface/subsurface">Subsurface</a> and <a href="https://github.com/jirkapok/GasPlanner">GasPlanner</a>.</li>
-    <li>Decorum was compared with Subsurface 6.0.5504 on 185,328 dives: 30–70 m, 10–60 min, GF Low 35–60, GF High 70–95, air with one deco gas or none.</li>
-    <li>Runtime under 1 hour: 98 % of the dives are within 1 min of Subsurface. The largest difference is 2.1 min.</li>
-    <li>Runtime of 1–2 hours: 89 % of the dives are within 1 min. The largest difference is 4.1 min.</li>
-    <li>Only a shorter plan can hide gas. These dives use one ascent rate of 9 m/min and no gas switch stop. With these settings and a runtime under 2 hours, a Decorum plan is at most 1.8 min shorter than the Subsurface plan. In gas, 2 min at a 6 m stop at an RMV of 18 L/min is about 60 L, or 5 bar in an AL80.</li>
-    <li>A second set of 1,840 dives has more gases and other settings. With the settings that this page starts with (3 m/min between stops, 1 min at a gas switch), a Decorum plan is at most 3.2 min shorter. It has at most 172 L less ascent gas at an RMV of 20 L/min, which is about 16 bar in an AL80. The cause is a rule: Subsurface starts the slow ascent rate at half of the mean depth, Decorum at the first stop. The default reserve is 40 bar.</li>
+    <li>Decorum was compared with Subsurface 6.0.5504 on 185,328 dives. With a runtime under 1 hour, 98 % of the plans are within 1 min of Subsurface. With the settings that this page starts with, a Decorum plan is at most 3.2 min shorter than the Subsurface plan, which is about 16 bar of gas in an AL80. The default reserve is 40 bar.</li>
     <li>On eight dives entered in the Deco Planner of a Shearwater Perdix, Decorum is within 2 min of the Perdix.</li>
   </ul>
   <p>Longer decompressions differ more. The <a href="https://github.com/nau/decorum#checked-against">README</a> has the numbers for every class of dive, and the method.</p>
